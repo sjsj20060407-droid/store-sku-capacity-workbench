@@ -177,22 +177,60 @@ function goTo(view) {
 
 function renderFilterOptions() {
   const provinces = unique(state.data.stores.map(store => store.province));
-  const provinceHtml = option('', t('allProvinces')) + provinces.map(province => option(province, province)).join('');
-  $('#dashboard-province').innerHTML = provinceHtml;
-  $('#entry-province').innerHTML = provinceHtml;
+  const provinceHtml = provinces.map(province => option(province, province)).join('');
+  $('#province-list').innerHTML = provinceHtml;
+  // entry-province 现在是 input+datalist
+  const entryProvince = $('#entry-province');
+  if (entryProvince && entryProvince.tagName === 'INPUT') {
+    entryProvince.value = state.entry.province || '';
+    if (!$('#province-list')) { /* noop */ }
+    let dl = $('#entry-province-dl');
+    if (!dl) {
+      dl = document.createElement('datalist'); dl.id = 'entry-province-dl';
+      entryProvince.setAttribute('list', 'entry-province-dl');
+      entryProvince.after(dl);
+    }
+    dl.innerHTML = provinceHtml;
+  } else if (entryProvince) {
+    entryProvince.innerHTML = option('', t('allProvinces')) + provinceHtml;
+  }
   const stores = state.data.stores.filter(store => store.active !== false);
-  $('#dashboard-store').innerHTML = option('', t('allStores')) + stores.map(store => option(store.id, `${store.code} · ${storeName(store)}`)).join('');
+  const storeOptions = stores.map(store => option(store.id, `${store.code} · ${storeName(store)}`)).join('');
+  const dashStoreDl = $('#store-list');
+  if (dashStoreDl) dashStoreDl.innerHTML = storeOptions;
+  const entryStoreDl = $('#store-list-entry');
+  if (entryStoreDl) entryStoreDl.innerHTML = storeOptions;
+  const legacyStore = $('#dashboard-store');
+  if (legacyStore && legacyStore.tagName === 'SELECT') {
+    legacyStore.innerHTML = option('', t('allStores')) + storeOptions;
+  }
   $('#dashboard-gender').innerHTML = option('', t('allGender')) + option('W', t('women')) + option('M', t('men'));
   $('#dashboard-gender').value = state.dashboard.gender;
   $('#dashboard-season').innerHTML = option('spring', t('spring')) + option('fall', t('fall'));
   $('#dashboard-season').value = state.dashboard.season;
 }
 
+function renderZoneDatalist() {
+  const zoneInput = $('#entry-zone');
+  if (!zoneInput) return;
+  const zones = unique(state.data.zones
+    .filter(zone => zone.storeId === state.entry.storeId && zone.gender === state.entry.gender)
+    .map(zone => zone.name));
+  const dl = $('#zone-list');
+  if (dl) dl.innerHTML = zones.map(zone => option(zone, zone)).join('');
+}
+
+function matchSearch(value, ...fields) {
+  if (!value) return true;
+  const needle = String(value).trim().toLowerCase();
+  return fields.some(field => String(field || '').toLowerCase().includes(needle));
+}
+
 function dashboardSelection() {
   const selectedStores = state.data.stores.filter(store =>
     store.active !== false &&
-    (!state.dashboard.province || store.province === state.dashboard.province) &&
-    (!state.dashboard.storeId || store.id === state.dashboard.storeId)
+    matchSearch(state.dashboard.province, store.province) &&
+    matchSearch(state.dashboard.storeId, store.code, store.name, store.nameZh, store.city)
   );
   const ids = new Set(selectedStores.map(store => store.id));
   const rows = capacityRows().filter(row => ids.has(row.storeId) && (!state.dashboard.gender || row.gender === state.dashboard.gender));
@@ -240,6 +278,78 @@ function renderDashboard() {
     const store = storeMap.get(storeId);
     return `<div class="rank-row"><span class="rank-num">${String(index + 1).padStart(2, '0')}</span><strong>${escapeHtml(storeName(store) || storeId)}</strong><span class="num">${formatInteger(values.W)}</span><span class="num">${formatInteger(values.M)}</span><span class="num">${formatInteger(values[season])}</span></div>`;
   }).join('');
+
+  renderZoneAnalysis(rows, storeMap, season);
+  renderAreaEfficiency(byStore, storeMap, season);
+}
+
+/* ---- 深度分析：Zone 级明细 ---- */
+function renderZoneAnalysis(rows, storeMap, season) {
+  const host = $('#zone-analysis');
+  if (!host) return;
+  const byZone = new Map();
+  for (const row of rows) {
+    const key = `${row.storeId}|${row.gender}|${row.zone}`;
+    const cur = byZone.get(key) || { capacity: 0, storeId: row.storeId, gender: row.gender, zone: row.zone };
+    cur.capacity += row[season];
+    byZone.set(key, cur);
+  }
+  const zones = [...byZone.values()].sort((a, b) => b.capacity - a.capacity);
+  if (!zones.length) {
+    host.innerHTML = `<div class="empty-state" style="padding:20px"><p>${t('noData')}</p></div>`;
+    return;
+  }
+  const max = zones[0].capacity || 1;
+  const top = zones.slice(0, 25);
+  const html = [`<div class="zt-head"><span>门店</span><span>性别</span><span>分区</span><span class="zt-cap">容量</span><span>占比</span></div>`];
+  html.push(`<div class="zone-scroll">`);
+  for (const z of zones) {
+    const store = storeMap.get(z.storeId);
+    const pct = (z.capacity / zones.reduce((s, x) => s + x.capacity, 0) * 100).toFixed(1);
+    html.push(`<div class="zt-row"><strong>${escapeHtml(storeName(store) || z.storeId)}</strong><span>${z.gender === 'W' ? '女' : '男'}</span><span>${escapeHtml(z.zone)}</span><span class="zt-cap">${formatInteger(z.capacity)}</span><div class="zt-bar"><span style="width:${Math.max(3, z.capacity / max * 100)}%"></span></div></div>`);
+  }
+  html.push(`</div>`);
+  host.innerHTML = html.join('');
+}
+
+/* ---- 深度分析：面积效率（SKU 容量 / ㎡） ---- */
+function renderAreaEfficiency(byStore, storeMap, season) {
+  const host = $('#area-efficiency');
+  if (!host) return;
+  const rowsWithArea = [];
+  for (const [storeId, values] of byStore) {
+    const store = storeMap.get(storeId);
+    if (!store || !store.sellingArea) continue;
+    rowsWithArea.push({
+      name: storeName(store) || store.code,
+      province: store.province,
+      area: Number(store.sellingArea),
+      capacity: values[season],
+      eff: values[season] / store.sellingArea
+    });
+  }
+  rowsWithArea.sort((a, b) => b.eff - a.eff);
+  if (!rowsWithArea.length) {
+    host.innerHTML = `<div class="empty-state" style="padding:20px"><p>缺少门店面积数据，无法计算坪效。请在「门店管理」补充营业面积。</p></div>`;
+    return;
+  }
+  const maxEff = Math.max(...rowsWithArea.map(r => r.eff), 0.1);
+  const avgEff = rowsWithArea.reduce((s, r) => s + r.eff, 0) / rowsWithArea.length;
+  const top = rowsWithArea.slice(0, 12);
+  const html = [`<div class="eff-legend"><span><i class="lg-cap"></i>容量（SKU）</span><span><i class="lg-area"></i>面积占比（相对最大店）</span><span style="margin-left:auto">中位效率: <b>${avgEff.toFixed(1)} SKU/㎡</b></span></div>`];
+  html.push(`<div class="area-eff">`);
+  for (const r of top) {
+    const capPct = Math.max(2, r.capacity / (top[0].capacity || 1) * 100);
+    const areaPct = Math.max(2, r.area / (top[0].area || 1) * 100);
+    const flag = r.eff > avgEff * 1.3 ? ' 🔥' : r.eff < avgEff * 0.7 ? ' 💤' : '';
+    html.push(`<div class="area-row">
+      <div class="area-row-head"><strong>${escapeHtml(r.name)}${flag}</strong><span class="eff">${r.eff.toFixed(1)} SKU/㎡</span></div>
+      <div class="area-bar"><div class="fill-area" style="width:${areaPct}%"></div><div class="fill-cap" style="width:${capPct}%"></div></div>
+      <div class="area-sub"><span>容量 ${formatInteger(r.capacity)} · 面积 ${r.area}㎡</span><span>${r.province}</span></div>
+    </div>`);
+  }
+  html.push(`</div><div style="padding:0 16px 14px;font-size:10px;color:var(--muted)">🔥 = 效率显著高于均值（>130%）　💤 = 明显偏低（&lt;70%）。蓝条=容量，红条=面积占比：红长蓝短 = 面积大但容量产出低。</div>`);
+  host.innerHTML = html.join('');
 }
 
 function availableStoresForEntry() {
@@ -249,16 +359,38 @@ function availableStoresForEntry() {
 function renderEntrySelectors() {
   const stores = availableStoresForEntry();
   const storeSelect = $('#entry-store');
-  storeSelect.innerHTML = option('', t('selectStore')) + stores.map(store => option(store.id, `${store.code} · ${storeName(store)}`, store.id === state.entry.storeId)).join('');
-  $('#entry-province').value = state.entry.province;
+  // input+datalist 模式：只更新 datalist，不打断用户输入
+  if (storeSelect.tagName === 'INPUT') {
+    if (document.activeElement !== storeSelect) {
+      const selected = stores.find(store => store.id === state.entry.storeId);
+      storeSelect.value = selected ? `${selected.code} · ${storeName(selected)}` : (state.entry.storeQuery || '');
+    }
+    const dl = $('#store-list-entry');
+    if (dl) dl.innerHTML = stores.map(store => option(store.id, `${store.code} · ${storeName(store)}`)).join('');
+  } else {
+    storeSelect.innerHTML = option('', t('selectStore')) + stores.map(store => option(store.id, `${store.code} · ${storeName(store)}`, store.id === state.entry.storeId)).join('');
+  }
+  const provinceInput = $('#entry-province');
+  if (provinceInput && provinceInput.tagName === 'INPUT' && document.activeElement !== provinceInput) {
+    provinceInput.value = state.entry.province || '';
+  }
   $('#entry-gender').innerHTML = option('W', t('womenLong')) + option('M', t('menLong'));
   $('#entry-gender').value = state.entry.gender;
   if (state.entry.storeId && !stores.some(store => store.id === state.entry.storeId)) {
     state.entry.storeId = ''; state.entry.zone = '';
   }
   const zones = unique(state.data.zones.filter(zone => zone.storeId === state.entry.storeId && zone.gender === state.entry.gender).map(zone => zone.name));
-  $('#entry-zone').innerHTML = option('', t('selectZone')) + zones.map(zone => option(zone, zone, zone === state.entry.zone)).join('');
-  if (state.entry.zone && !zones.includes(state.entry.zone)) state.entry.zone = '';
+  const zoneInput = $('#entry-zone');
+  if (zoneInput.tagName === 'INPUT') {
+    renderZoneDatalist();
+    if (document.activeElement !== zoneInput && state.entry.zone && zones.includes(state.entry.zone)) {
+      zoneInput.value = state.entry.zone;
+    }
+    if (state.entry.zone && !zones.includes(state.entry.zone)) state.entry.zone = '';
+  } else {
+    zoneInput.innerHTML = option('', t('selectZone')) + zones.map(zone => option(zone, zone, zone === state.entry.zone)).join('');
+    if (state.entry.zone && !zones.includes(state.entry.zone)) state.entry.zone = '';
+  }
   renderFixtureEntry();
 }
 
@@ -689,8 +821,47 @@ function bindEvents() {
   }));
   $$('[data-nav]').forEach(button => button.addEventListener('click', () => goTo(button.dataset.nav)));
   $$('[data-nav-jump]').forEach(button => button.addEventListener('click', () => goTo(button.dataset.navJump)));
-  $('#entry-province').addEventListener('change', event => { state.entry.province = event.target.value; state.entry.storeId = ''; state.entry.zone = ''; renderEntrySelectors(); });
-  $('#entry-store').addEventListener('change', event => { state.entry.storeId = event.target.value; state.entry.zone = ''; renderEntrySelectors(); });
+  const resolveEntryStore = () => {
+    const typed = ($('#entry-store').value || '').trim().toLowerCase();
+    if (!typed) { state.entry.storeId = ''; return; }
+    const all = availableStoresForEntry();
+    const hit = all.find(store =>
+      String(store.code).toLowerCase() === typed ||
+      String(store.nameZh || '').toLowerCase() === typed ||
+      String(store.name || '').toLowerCase() === typed ||
+      `${store.code} · ${storeName(store)}`.toLowerCase() === typed ||
+      store.id.toLowerCase() === typed
+    ) || all.find(store =>
+      String(store.code).toLowerCase().includes(typed) ||
+      String(store.nameZh || '').toLowerCase().includes(typed) ||
+      `${store.code} · ${storeName(store)}`.toLowerCase().includes(typed)
+    );
+    state.entry.storeId = hit ? hit.id : '';
+    // 把匹配结果写回输入框（用户看到的变成规范名称）
+    if (hit) {
+      const storeInput = $('#entry-store');
+      if (storeInput && document.activeElement !== storeInput) {
+        storeInput.value = `${hit.code} · ${storeName(hit)}`;
+      }
+      const provinceInput = $('#entry-province');
+      if (provinceInput && provinceInput.tagName === 'INPUT') provinceInput.value = hit.province || '';
+    }
+  };
+  const bindEntrySearch = (selector, commit) => {
+    const el = $(selector);
+    if (!el) return;
+    el.addEventListener('input', () => { renderEntrySelectors(); });
+    el.addEventListener('change', () => { commit(); state.entry.zone = ''; renderEntrySelectors(); });
+  };
+  bindEntrySearch('#entry-province', () => {
+    const typed = ($('#entry-province').value || '').trim();
+    const provinces = unique(state.data.stores.filter(s => s.active !== false).map(s => s.province));
+    state.entry.province = provinces.find(province => province === typed || province.includes(typed)) || '';
+    if (state.entry.province && $('#entry-province')) $('#entry-province').value = state.entry.province;
+  });
+  bindEntrySearch('#entry-store', resolveEntryStore);
+  $('#entry-zone').addEventListener('input', () => { state.entry.zone = ($('#entry-zone').value || '').trim().toUpperCase(); renderFixtureEntry(); });
+  $('#entry-zone').addEventListener('change', () => { renderFixtureEntry(); });
   $('#entry-gender').addEventListener('change', event => { state.entry.gender = event.target.value; state.entry.zone = ''; renderEntrySelectors(); });
   $('#entry-zone').addEventListener('change', event => { state.entry.zone = event.target.value; renderFixtureEntry(); });
   $('#fixture-groups').addEventListener('change', event => { if (event.target.matches('.fixture-count')) saveFixtureInput(event.target); });
@@ -710,9 +881,10 @@ function bindEvents() {
     state.batchMatches = [];
     $('#batch-confirm').disabled = true;
   });
-  for (const [id, key] of [['dashboard-province', 'province'], ['dashboard-store', 'storeId'], ['dashboard-gender', 'gender'], ['dashboard-season', 'season']]) {
-    $(`#${id}`).addEventListener('change', event => { state.dashboard[key] = event.target.value; renderDashboard(); });
-  }
+  $('#dashboard-province').addEventListener('input', event => { state.dashboard.province = event.target.value; renderDashboard(); });
+  $('#dashboard-store').addEventListener('input', event => { state.dashboard.storeId = event.target.value; renderDashboard(); });
+  $('#dashboard-gender').addEventListener('change', event => { state.dashboard.gender = event.target.value; renderDashboard(); });
+  $('#dashboard-season').addEventListener('change', event => { state.dashboard.season = event.target.value; renderDashboard(); });
   $('#store-search').addEventListener('input', renderStores);
   $('#stores-body').addEventListener('click', event => {
     const row = event.target.closest('[data-store-id]');

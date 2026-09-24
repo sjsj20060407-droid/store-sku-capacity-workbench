@@ -65,8 +65,8 @@
 
       <section class="view active" data-view="dashboard">
         <div class="filter-bar">
-          <label><span>省份</span><select id="dashboard-province"><option value="">全部省份</option></select></label>
-          <label><span>门店</span><select id="dashboard-store"><option value="">全部门店</option></select></label>
+          <label><span>省份 · 输入搜索</span><input id="dashboard-province" list="province-list" placeholder="输入省份名筛选…" autocomplete="off"><datalist id="province-list"></datalist></label>
+          <label><span>门店 · 输入搜索</span><input id="dashboard-store" list="store-list" placeholder="输入门店编码或名称…" autocomplete="off"><datalist id="store-list"></datalist></label>
           <label><span>性别</span><select id="dashboard-gender"><option value="">男女装合计</option><option value="W">女装</option><option value="M">男装</option></select></label>
           <label><span>季节</span><select id="dashboard-season"><option value="spring">春夏</option><option value="fall">秋冬</option></select></label>
           <div class="filter-meta"><span id="filter-count">—</span><small>当前门店</small></div>
@@ -86,6 +86,16 @@
             <div class="ranking-table" id="store-ranking"></div>
           </article>
         </div>
+        <div class="deep-grid">
+          <article class="panel">
+            <div class="panel-head"><div><span class="section-no">D</span><h2>分区容量明细（Zone 级）</h2></div><span class="panel-unit">ZONE LEVEL</span></div>
+            <div class="zone-table" id="zone-analysis"></div>
+          </article>
+          <article class="panel">
+            <div class="panel-head"><div><span class="section-no">E</span><h2>面积效率分析</h2></div><span class="panel-unit">SKU / ㎡</span></div>
+            <div id="area-efficiency"></div>
+          </article>
+        </div>
       </section>
 
       <section class="view" data-view="entry">
@@ -97,10 +107,10 @@
         <div class="entry-layout">
           <div class="entry-main">
             <div class="selector-panel">
-              <label><span>省份</span><select id="entry-province"><option value="">全部省份</option></select></label>
-              <label><span>门店</span><select id="entry-store"><option value="">请选择门店</option></select></label>
+              <label><span>省份 · 输入搜索</span><input id="entry-province" list="province-list" placeholder="输入省份…" autocomplete="off"></label>
+              <label><span>门店 · 输入搜索</span><input id="entry-store" list="store-list-entry" placeholder="输入编码或名称…" autocomplete="off"><datalist id="store-list-entry"></datalist></label>
               <label><span>服装分类</span><select id="entry-gender"><option value="W">女装 / WOMEN</option><option value="M">男装 / MEN</option></select></label>
-              <label><span>门店分区</span><select id="entry-zone"><option value="">请选择分区</option></select></label>
+              <label><span>门店分区 · 搜索</span><input id="entry-zone" list="zone-list" placeholder="输入分区如 ZONE-1…" autocomplete="off"><datalist id="zone-list"></datalist></label>
             </div>
             <div class="entry-context" id="entry-context">
               <div><span>当前录入位置</span><strong>请先选择门店和分区</strong></div>
