@@ -7,7 +7,8 @@
       "spring": "春夏",
       "fall": "秋冬"
     },
-    "provinceNote": "省份由门店名称和城市缩写识别，待维护项可在工作台中补充。"
+    "provinceNote": "省份与中文门店名已按门店编码核对；新增门店可在工作台中维护。",
+    "storeMasterRevision": 2
   },
   "stores": [
     {
@@ -24,13 +25,14 @@
       "active": true,
       "genders": [
         "W"
-      ]
+      ],
+      "masterRevision": 2
     },
     {
       "id": "store-0028-shf",
       "code": "0028",
       "name": "SHF",
-      "nameZh": "上海国金中心",
+      "nameZh": "上海旗舰店",
       "province": "上海市",
       "city": "上海",
       "manager": "董彩云",
@@ -41,13 +43,14 @@
       "genders": [
         "W",
         "M"
-      ]
+      ],
+      "masterRevision": 2
     },
     {
       "id": "store-0041-shbl",
       "code": "0041",
       "name": "SHBL",
-      "nameZh": "上海百联",
+      "nameZh": "上海百联City Walk",
       "province": "上海市",
       "city": "上海",
       "manager": "方丹妮",
@@ -57,13 +60,14 @@
       "active": true,
       "genders": [
         "W"
-      ]
+      ],
+      "masterRevision": 2
     },
     {
       "id": "store-0059-shmc",
       "code": "0059",
       "name": "SHMC",
-      "nameZh": "上海商城",
+      "nameZh": "上海万象城",
       "province": "上海市",
       "city": "上海",
       "manager": "董彩云",
@@ -74,7 +78,8 @@
       "genders": [
         "W",
         "M"
-      ]
+      ],
+      "masterRevision": 2
     },
     {
       "id": "store-0073-shdns",
@@ -91,7 +96,8 @@
       "genders": [
         "W",
         "M"
-      ]
+      ],
+      "masterRevision": 2
     },
     {
       "id": "store-0099-sh-yaohan",
@@ -108,7 +114,8 @@
       "genders": [
         "W",
         "M"
-      ]
+      ],
+      "masterRevision": 2
     },
     {
       "id": "store-0100-sh-qt-tkl",
@@ -125,7 +132,8 @@
       "genders": [
         "W",
         "M"
-      ]
+      ],
+      "masterRevision": 2
     },
     {
       "id": "store-0109-shg",
@@ -142,13 +150,14 @@
       "genders": [
         "W",
         "M"
-      ]
+      ],
+      "masterRevision": 2
     },
     {
       "id": "store-0127-shprisma",
       "code": "0127",
       "name": "SHPRISMA",
-      "nameZh": "上海新嘉中心",
+      "nameZh": "上海PRISMA新嘉中心",
       "province": "上海市",
       "city": "上海",
       "manager": "董彩云",
@@ -159,7 +168,8 @@
       "genders": [
         "W",
         "M"
-      ]
+      ],
+      "masterRevision": 2
     },
     {
       "id": "store-0075-kmsc",
@@ -176,13 +186,14 @@
       "genders": [
         "W",
         "M"
-      ]
+      ],
+      "masterRevision": 2
     },
     {
       "id": "store-0002-bjsp",
       "code": "0002",
       "name": "BJSP",
-      "nameZh": "北京 · BJSP",
+      "nameZh": "北京金融街购物中心",
       "province": "北京市",
       "city": "北京",
       "manager": "闻博芳",
@@ -192,13 +203,14 @@
       "active": true,
       "genders": [
         "W"
-      ]
+      ],
+      "masterRevision": 2
     },
     {
       "id": "store-0025-bjskpw",
       "code": "0025",
       "name": "BJSKPW",
-      "nameZh": "北京SKP",
+      "nameZh": "北京SKP女装",
       "province": "北京市",
       "city": "北京",
       "manager": "倪坤",
@@ -208,13 +220,14 @@
       "active": true,
       "genders": [
         "W"
-      ]
+      ],
+      "masterRevision": 2
     },
     {
       "id": "store-0031-bjskpm",
       "code": "0031",
       "name": "BJSKPM",
-      "nameZh": "北京SKP",
+      "nameZh": "北京SKP男装",
       "province": "北京市",
       "city": "北京",
       "manager": "倪坤",
@@ -224,7 +237,8 @@
       "active": true,
       "genders": [
         "M"
-      ]
+      ],
+      "masterRevision": 2
     },
     {
       "id": "store-0044-bjid",
@@ -241,7 +255,8 @@
       "genders": [
         "W",
         "M"
-      ]
+      ],
+      "masterRevision": 2
     },
     {
       "id": "store-0062-bjwf",
@@ -257,7 +272,8 @@
       "active": true,
       "genders": [
         "W"
-      ]
+      ],
+      "masterRevision": 2
     },
     {
       "id": "store-0111-bjcw",
@@ -274,13 +290,14 @@
       "genders": [
         "W",
         "M"
-      ]
+      ],
+      "masterRevision": 2
     },
     {
       "id": "store-0125-bjartpark",
       "code": "0125",
       "name": "BJARTPARK",
-      "nameZh": "北京 · BJARTPARK",
+      "nameZh": "北京中关村ART PARK大融城",
       "province": "北京市",
       "city": "北京",
       "manager": "倪坤",
@@ -291,13 +308,14 @@
       "genders": [
         "W",
         "M"
-      ]
+      ],
+      "masterRevision": 2
     },
     {
       "id": "store-0094-cc-mixc",
       "code": "0094",
       "name": "CC MixC",
-      "nameZh": "长春 · CC MixC",
+      "nameZh": "长春万象城",
       "province": "吉林省",
       "city": "长春",
       "manager": "曹文俊",
@@ -308,7 +326,8 @@
       "genders": [
         "W",
         "M"
-      ]
+      ],
+      "masterRevision": 2
     },
     {
       "id": "store-0045-cdwfj",
@@ -324,13 +343,14 @@
       "active": true,
       "genders": [
         "W"
-      ]
+      ],
+      "masterRevision": 2
     },
     {
       "id": "store-0053-cdrh",
       "code": "0053",
       "name": "CDRH",
-      "nameZh": "成都仁恒置地广场",
+      "nameZh": "成都仁和春天国际广场",
       "province": "四川省",
       "city": "成都",
       "manager": "张红梅",
@@ -341,7 +361,8 @@
       "genders": [
         "W",
         "M"
-      ]
+      ],
+      "masterRevision": 2
     },
     {
       "id": "store-0061-cdmc",
@@ -358,7 +379,8 @@
       "genders": [
         "W",
         "M"
-      ]
+      ],
+      "masterRevision": 2
     },
     {
       "id": "store-0087-chengdu-skp",
@@ -375,7 +397,8 @@
       "genders": [
         "W",
         "M"
-      ]
+      ],
+      "masterRevision": 2
     },
     {
       "id": "store-0058-tjmc",
@@ -392,7 +415,8 @@
       "genders": [
         "W",
         "M"
-      ]
+      ],
+      "masterRevision": 2
     },
     {
       "id": "store-0086-tianjin-hisense",
@@ -408,7 +432,8 @@
       "active": true,
       "genders": [
         "W"
-      ]
+      ],
+      "masterRevision": 2
     },
     {
       "id": "store-0123-hfmixc",
@@ -425,7 +450,8 @@
       "genders": [
         "W",
         "M"
-      ]
+      ],
+      "masterRevision": 2
     },
     {
       "id": "store-0032-jnpc",
@@ -442,7 +468,8 @@
       "genders": [
         "W",
         "M"
-      ]
+      ],
+      "masterRevision": 2
     },
     {
       "id": "store-0057-qdmc",
@@ -459,7 +486,8 @@
       "genders": [
         "W",
         "M"
-      ]
+      ],
+      "masterRevision": 2
     },
     {
       "id": "store-0090-jn-mixc",
@@ -476,7 +504,8 @@
       "genders": [
         "W",
         "M"
-      ]
+      ],
+      "masterRevision": 2
     },
     {
       "id": "store-0103-qd-hisense",
@@ -493,7 +522,8 @@
       "genders": [
         "W",
         "M"
-      ]
+      ],
+      "masterRevision": 2
     },
     {
       "id": "store-0110-tymc",
@@ -510,7 +540,8 @@
       "genders": [
         "W",
         "M"
-      ]
+      ],
+      "masterRevision": 2
     },
     {
       "id": "store-0047-szcc",
@@ -526,7 +557,8 @@
       "active": true,
       "genders": [
         "W"
-      ]
+      ],
+      "masterRevision": 2
     },
     {
       "id": "store-0068-szqhmc",
@@ -543,7 +575,8 @@
       "genders": [
         "W",
         "M"
-      ]
+      ],
+      "masterRevision": 2
     },
     {
       "id": "store-0085-shenzhen-uniwalk",
@@ -560,7 +593,8 @@
       "genders": [
         "W",
         "M"
-      ]
+      ],
+      "masterRevision": 2
     },
     {
       "id": "store-0095-sztr",
@@ -576,7 +610,8 @@
       "active": true,
       "genders": [
         "W"
-      ]
+      ],
+      "masterRevision": 2
     },
     {
       "id": "store-0098-sz-lh-mixc",
@@ -593,24 +628,8 @@
       "genders": [
         "W",
         "M"
-      ]
-    },
-    {
-      "id": "store-0101-szcj",
-      "code": "0101",
-      "name": "SZCJ",
-      "nameZh": "深圳中洲湾C Future City",
-      "province": "广东省",
-      "city": "深圳",
-      "manager": "张旭云",
-      "storeType": "正价店",
-      "totalArea": 199.0,
-      "sellingArea": 184.0,
-      "active": true,
-      "genders": [
-        "W",
-        "M"
-      ]
+      ],
+      "masterRevision": 2
     },
     {
       "id": "store-0104-gzt",
@@ -627,7 +646,8 @@
       "genders": [
         "W",
         "M"
-      ]
+      ],
+      "masterRevision": 2
     },
     {
       "id": "store-0114-szmw",
@@ -644,7 +664,8 @@
       "genders": [
         "W",
         "M"
-      ]
+      ],
+      "masterRevision": 2
     },
     {
       "id": "store-0116-sz-pafc-m",
@@ -659,24 +680,10 @@
       "sellingArea": 0.0,
       "active": true,
       "genders": [
+        "W",
         "M"
-      ]
-    },
-    {
-      "id": "store-0116-sz-pafc-w",
-      "code": "0116",
-      "name": "SZ PAFC W",
-      "nameZh": "深圳平安金融中心",
-      "province": "广东省",
-      "city": "深圳",
-      "manager": "刘秋红",
-      "storeType": "正价店",
-      "totalArea": 150.0,
-      "sellingArea": 0.0,
-      "active": true,
-      "genders": [
-        "W"
-      ]
+      ],
+      "masterRevision": 2
     },
     {
       "id": "store-0117-sz-yt",
@@ -693,13 +700,14 @@
       "genders": [
         "W",
         "M"
-      ]
+      ],
+      "masterRevision": 2
     },
     {
       "id": "store-0120-szbaymixc",
       "code": "0120",
       "name": "SZBAYMIXC",
-      "nameZh": "深圳湾万象城",
+      "nameZh": "深圳湾万象城二期",
       "province": "广东省",
       "city": "深圳",
       "manager": "刘秋红",
@@ -709,24 +717,8 @@
       "active": true,
       "genders": [
         "W"
-      ]
-    },
-    {
-      "id": "store-0082-hrcc",
-      "code": "0082",
-      "name": "HRCC",
-      "nameZh": "HRCC",
-      "province": "待维护",
-      "city": "待维护",
-      "manager": "曹文俊",
-      "storeType": "正价店",
-      "totalArea": 214.0,
-      "sellingArea": 190.0,
-      "active": true,
-      "genders": [
-        "W",
-        "M"
-      ]
+      ],
+      "masterRevision": 2
     },
     {
       "id": "store-0079-cztf",
@@ -742,13 +734,32 @@
       "active": true,
       "genders": [
         "W"
-      ]
+      ],
+      "masterRevision": 2
+    },
+    {
+      "id": "store-0101-szcj",
+      "code": "0101",
+      "name": "SZCJ",
+      "nameZh": "苏州仁恒仓街",
+      "province": "江苏省",
+      "city": "苏州",
+      "manager": "张旭云",
+      "storeType": "正价店",
+      "totalArea": 199.0,
+      "sellingArea": 184.0,
+      "active": true,
+      "genders": [
+        "W",
+        "M"
+      ],
+      "masterRevision": 2
     },
     {
       "id": "store-0119-njjl",
       "code": "0119",
       "name": "NJJL",
-      "nameZh": "南京 · NJJL",
+      "nameZh": "南京JLC金陵中環",
       "province": "江苏省",
       "city": "南京",
       "manager": "张旭云",
@@ -759,7 +770,8 @@
       "genders": [
         "W",
         "M"
-      ]
+      ],
+      "masterRevision": 2
     },
     {
       "id": "store-0091-ncws",
@@ -776,13 +788,14 @@
       "genders": [
         "W",
         "M"
-      ]
+      ],
+      "masterRevision": 2
     },
     {
       "id": "store-0089-sja-future",
       "code": "0089",
       "name": "SJA Future",
-      "nameZh": "石家庄 · SJA Future",
+      "nameZh": "石家庄先天下广场",
       "province": "河北省",
       "city": "石家庄",
       "manager": "倪坤",
@@ -793,7 +806,8 @@
       "genders": [
         "W",
         "M"
-      ]
+      ],
+      "masterRevision": 2
     },
     {
       "id": "store-0040-zzmc",
@@ -809,7 +823,8 @@
       "active": true,
       "genders": [
         "W"
-      ]
+      ],
+      "masterRevision": 2
     },
     {
       "id": "store-0077-zzxt",
@@ -826,7 +841,8 @@
       "genders": [
         "W",
         "M"
-      ]
+      ],
+      "masterRevision": 2
     },
     {
       "id": "store-0124-zzdavid",
@@ -843,7 +859,8 @@
       "genders": [
         "W",
         "M"
-      ]
+      ],
+      "masterRevision": 2
     },
     {
       "id": "store-0128-zzmixc",
@@ -860,7 +877,8 @@
       "genders": [
         "W",
         "M"
-      ]
+      ],
+      "masterRevision": 2
     },
     {
       "id": "store-0001-hzt",
@@ -876,7 +894,8 @@
       "active": true,
       "genders": [
         "W"
-      ]
+      ],
+      "masterRevision": 2
     },
     {
       "id": "store-0065-nbha",
@@ -893,7 +912,8 @@
       "genders": [
         "W",
         "M"
-      ]
+      ],
+      "masterRevision": 2
     },
     {
       "id": "store-0102-hz-mixc",
@@ -910,7 +930,8 @@
       "genders": [
         "W",
         "M"
-      ]
+      ],
+      "masterRevision": 2
     },
     {
       "id": "store-0108-nbhk",
@@ -927,13 +948,14 @@
       "genders": [
         "W",
         "M"
-      ]
+      ],
+      "masterRevision": 2
     },
     {
       "id": "store-0113-wzmc-m",
       "code": "0113",
       "name": "WZMC M",
-      "nameZh": "温州万象城",
+      "nameZh": "温州滨江万象城",
       "province": "浙江省",
       "city": "温州",
       "manager": "方丹妮",
@@ -944,13 +966,14 @@
       "genders": [
         "W",
         "M"
-      ]
+      ],
+      "masterRevision": 2
     },
     {
       "id": "store-0121-hzpc",
       "code": "0121",
       "name": "HZPC",
-      "nameZh": "杭州中心",
+      "nameZh": "杭州恒隆广场",
       "province": "浙江省",
       "city": "杭州",
       "manager": "方丹妮",
@@ -961,7 +984,26 @@
       "genders": [
         "W",
         "M"
-      ]
+      ],
+      "masterRevision": 2
+    },
+    {
+      "id": "store-0106-sy-ht-bay",
+      "code": "0106",
+      "name": "SY HT Bay",
+      "nameZh": "三亚海棠湾",
+      "province": "海南省",
+      "city": "三亚",
+      "manager": "刘秋红",
+      "storeType": "正价店",
+      "totalArea": 151.76,
+      "sellingArea": 140.0,
+      "active": true,
+      "genders": [
+        "W",
+        "M"
+      ],
+      "masterRevision": 2
     },
     {
       "id": "store-0076-whmc",
@@ -978,7 +1020,8 @@
       "genders": [
         "W",
         "M"
-      ]
+      ],
+      "masterRevision": 2
     },
     {
       "id": "store-0088-wuhan-dream",
@@ -994,7 +1037,8 @@
       "active": true,
       "genders": [
         "W"
-      ]
+      ],
+      "masterRevision": 2
     },
     {
       "id": "store-0112-wh-skp",
@@ -1010,7 +1054,8 @@
       "active": true,
       "genders": [
         "W"
-      ]
+      ],
+      "masterRevision": 2
     },
     {
       "id": "store-0115-xmmcm",
@@ -1025,24 +1070,10 @@
       "sellingArea": 87.0,
       "active": true,
       "genders": [
+        "W",
         "M"
-      ]
-    },
-    {
-      "id": "store-0115-xmmcw",
-      "code": "0115",
-      "name": "XMMCW",
-      "nameZh": "厦门万象城",
-      "province": "福建省",
-      "city": "厦门",
-      "manager": "张旭云",
-      "storeType": "正价店",
-      "totalArea": 110.0,
-      "sellingArea": 87.0,
-      "active": true,
-      "genders": [
-        "W"
-      ]
+      ],
+      "masterRevision": 2
     },
     {
       "id": "store-0060-symc",
@@ -1059,24 +1090,8 @@
       "genders": [
         "W",
         "M"
-      ]
-    },
-    {
-      "id": "store-0106-sy-ht-bay",
-      "code": "0106",
-      "name": "SY HT Bay",
-      "nameZh": "沈阳 · SY HT Bay",
-      "province": "辽宁省",
-      "city": "沈阳",
-      "manager": "刘秋红",
-      "storeType": "正价店",
-      "totalArea": 151.76,
-      "sellingArea": 140.0,
-      "active": true,
-      "genders": [
-        "W",
-        "M"
-      ]
+      ],
+      "masterRevision": 2
     },
     {
       "id": "store-0043-cqmc",
@@ -1093,7 +1108,8 @@
       "genders": [
         "W",
         "M"
-      ]
+      ],
+      "masterRevision": 2
     },
     {
       "id": "store-0055-cqsl",
@@ -1109,7 +1125,8 @@
       "active": true,
       "genders": [
         "W"
-      ]
+      ],
+      "masterRevision": 2
     },
     {
       "id": "store-0039-xaskp",
@@ -1125,13 +1142,14 @@
       "active": true,
       "genders": [
         "W"
-      ]
+      ],
+      "masterRevision": 2
     },
     {
       "id": "store-0070-xazdgx",
       "code": "0070",
       "name": "XAZDGX",
-      "nameZh": "西安中大国际",
+      "nameZh": "西安中大国际高新店",
       "province": "陕西省",
       "city": "西安",
       "manager": "姚红梅",
@@ -1142,7 +1160,8 @@
       "genders": [
         "W",
         "M"
-      ]
+      ],
+      "masterRevision": 2
     },
     {
       "id": "store-0122-xamixc",
@@ -1159,7 +1178,26 @@
       "genders": [
         "W",
         "M"
-      ]
+      ],
+      "masterRevision": 2
+    },
+    {
+      "id": "store-0082-hrcc",
+      "code": "0082",
+      "name": "HRCC",
+      "nameZh": "哈尔滨卓展购物中心",
+      "province": "黑龙江省",
+      "city": "哈尔滨",
+      "manager": "曹文俊",
+      "storeType": "正价店",
+      "totalArea": 214.0,
+      "sellingArea": 190.0,
+      "active": true,
+      "genders": [
+        "W",
+        "M"
+      ],
+      "masterRevision": 2
     },
     {
       "id": "store-0105-hrb-sl",
@@ -1175,103 +1213,104 @@
       "active": true,
       "genders": [
         "W"
-      ]
+      ],
+      "masterRevision": 2
     }
   ],
   "fixtures": [
     {
       "id": "1m-12",
-      "category": "",
+      "category": "RAIL",
       "label": "1m",
-      "displayName": " · 1m",
+      "displayName": "RAIL · 1m",
       "sortOrder": 1,
       "active": true
     },
     {
       "id": "1-2m-13",
-      "category": "",
+      "category": "RAIL",
       "label": "1.2m",
-      "displayName": " · 1.2m",
+      "displayName": "RAIL · 1.2m",
       "sortOrder": 2,
       "active": true
     },
     {
       "id": "1-5m-14",
-      "category": "",
+      "category": "RAIL",
       "label": "1.5m",
-      "displayName": " · 1.5m",
+      "displayName": "RAIL · 1.5m",
       "sortOrder": 3,
       "active": true
     },
     {
       "id": "2m-15",
-      "category": "",
+      "category": "RAIL",
       "label": "2m",
-      "displayName": " · 2m",
+      "displayName": "RAIL · 2m",
       "sortOrder": 4,
       "active": true
     },
     {
       "id": "2-5m-16",
-      "category": "",
+      "category": "RAIL",
       "label": "2.5m",
-      "displayName": " · 2.5m",
+      "displayName": "RAIL · 2.5m",
       "sortOrder": 5,
       "active": true
     },
     {
       "id": "3m-17",
-      "category": "",
+      "category": "RAIL",
       "label": "3m",
-      "displayName": " · 3m",
+      "displayName": "RAIL · 3m",
       "sortOrder": 6,
       "active": true
     },
     {
       "id": "3-5m-18",
-      "category": "",
+      "category": "RAIL",
       "label": "3.5m",
-      "displayName": " · 3.5m",
+      "displayName": "RAIL · 3.5m",
       "sortOrder": 7,
       "active": true
     },
     {
       "id": "4m-19",
-      "category": "",
+      "category": "RAIL",
       "label": "4m",
-      "displayName": " · 4m",
+      "displayName": "RAIL · 4m",
       "sortOrder": 8,
       "active": true
     },
     {
       "id": "4-5m-20",
-      "category": "",
+      "category": "RAIL",
       "label": "4.5m",
-      "displayName": " · 4.5m",
+      "displayName": "RAIL · 4.5m",
       "sortOrder": 9,
       "active": true
     },
     {
       "id": "5m-21",
-      "category": "",
+      "category": "RAIL",
       "label": "5m",
-      "displayName": " · 5m",
+      "displayName": "RAIL · 5m",
       "sortOrder": 10,
       "active": true
     },
     {
       "id": "5-5m-22",
-      "category": "",
+      "category": "RAIL",
       "label": "5.5m",
-      "displayName": " · 5.5m",
+      "displayName": "RAIL · 5.5m",
       "sortOrder": 11,
       "active": true
     },
     {
       "id": "6m-23",
-      "category": "",
+      "category": "RAIL",
       "label": "6m",
-      "displayName": " · 6m",
+      "displayName": "RAIL · 6m",
       "sortOrder": 12,
       "active": true
     },
@@ -3888,26 +3927,26 @@
       "name": "ZONE-4"
     },
     {
-      "id": "zone-store-0115-xmmcw-W-zone-1",
-      "storeId": "store-0115-xmmcw",
+      "id": "zone-store-0115-xmmcm-W-zone-1",
+      "storeId": "store-0115-xmmcm",
       "gender": "W",
       "name": "ZONE-1"
     },
     {
-      "id": "zone-store-0115-xmmcw-W-zone-2",
-      "storeId": "store-0115-xmmcw",
+      "id": "zone-store-0115-xmmcm-W-zone-2",
+      "storeId": "store-0115-xmmcm",
       "gender": "W",
       "name": "ZONE-2"
     },
     {
-      "id": "zone-store-0115-xmmcw-W-zone-3",
-      "storeId": "store-0115-xmmcw",
+      "id": "zone-store-0115-xmmcm-W-zone-3",
+      "storeId": "store-0115-xmmcm",
       "gender": "W",
       "name": "ZONE-3"
     },
     {
-      "id": "zone-store-0115-xmmcw-W-zone-4",
-      "storeId": "store-0115-xmmcw",
+      "id": "zone-store-0115-xmmcm-W-zone-4",
+      "storeId": "store-0115-xmmcm",
       "gender": "W",
       "name": "ZONE-4"
     },
@@ -3936,26 +3975,26 @@
       "name": "ZONE-4"
     },
     {
-      "id": "zone-store-0116-sz-pafc-w-W-zone-1",
-      "storeId": "store-0116-sz-pafc-w",
+      "id": "zone-store-0116-sz-pafc-m-W-zone-1",
+      "storeId": "store-0116-sz-pafc-m",
       "gender": "W",
       "name": "ZONE-1"
     },
     {
-      "id": "zone-store-0116-sz-pafc-w-W-zone-2",
-      "storeId": "store-0116-sz-pafc-w",
+      "id": "zone-store-0116-sz-pafc-m-W-zone-2",
+      "storeId": "store-0116-sz-pafc-m",
       "gender": "W",
       "name": "ZONE-2"
     },
     {
-      "id": "zone-store-0116-sz-pafc-w-W-zone-3",
-      "storeId": "store-0116-sz-pafc-w",
+      "id": "zone-store-0116-sz-pafc-m-W-zone-3",
+      "storeId": "store-0116-sz-pafc-m",
       "gender": "W",
       "name": "ZONE-3"
     },
     {
-      "id": "zone-store-0116-sz-pafc-w-W-zone-4",
-      "storeId": "store-0116-sz-pafc-w",
+      "id": "zone-store-0116-sz-pafc-m-W-zone-4",
+      "storeId": "store-0116-sz-pafc-m",
       "gender": "W",
       "name": "ZONE-4"
     },
@@ -14122,8 +14161,8 @@
       "syncState": "synced"
     },
     {
-      "id": "store-0115-xmmcw::W::ZONE-1::3-5m-18",
-      "storeId": "store-0115-xmmcw",
+      "id": "store-0115-xmmcm::W::ZONE-1::3-5m-18",
+      "storeId": "store-0115-xmmcm",
       "gender": "W",
       "zone": "ZONE-1",
       "fixtureId": "3-5m-18",
@@ -14133,8 +14172,8 @@
       "syncState": "synced"
     },
     {
-      "id": "store-0115-xmmcw::W::ZONE-1::table-g-39",
-      "storeId": "store-0115-xmmcw",
+      "id": "store-0115-xmmcm::W::ZONE-1::table-g-39",
+      "storeId": "store-0115-xmmcm",
       "gender": "W",
       "zone": "ZONE-1",
       "fixtureId": "table-g-39",
@@ -14144,8 +14183,8 @@
       "syncState": "synced"
     },
     {
-      "id": "store-0115-xmmcw::W::ZONE-2::3-5m-18",
-      "storeId": "store-0115-xmmcw",
+      "id": "store-0115-xmmcm::W::ZONE-2::3-5m-18",
+      "storeId": "store-0115-xmmcm",
       "gender": "W",
       "zone": "ZONE-2",
       "fixtureId": "3-5m-18",
@@ -14155,8 +14194,8 @@
       "syncState": "synced"
     },
     {
-      "id": "store-0115-xmmcw::W::ZONE-2::free-standing-0-7m-26",
-      "storeId": "store-0115-xmmcw",
+      "id": "store-0115-xmmcm::W::ZONE-2::free-standing-0-7m-26",
+      "storeId": "store-0115-xmmcm",
       "gender": "W",
       "zone": "ZONE-2",
       "fixtureId": "free-standing-0-7m-26",
@@ -14166,8 +14205,8 @@
       "syncState": "synced"
     },
     {
-      "id": "store-0115-xmmcw::W::ZONE-2::free-standing-1m-27",
-      "storeId": "store-0115-xmmcw",
+      "id": "store-0115-xmmcm::W::ZONE-2::free-standing-1m-27",
+      "storeId": "store-0115-xmmcm",
       "gender": "W",
       "zone": "ZONE-2",
       "fixtureId": "free-standing-1m-27",
@@ -14177,8 +14216,8 @@
       "syncState": "synced"
     },
     {
-      "id": "store-0115-xmmcw::W::ZONE-2::table-a-31",
-      "storeId": "store-0115-xmmcw",
+      "id": "store-0115-xmmcm::W::ZONE-2::table-a-31",
+      "storeId": "store-0115-xmmcm",
       "gender": "W",
       "zone": "ZONE-2",
       "fixtureId": "table-a-31",
@@ -14188,8 +14227,8 @@
       "syncState": "synced"
     },
     {
-      "id": "store-0115-xmmcw::W::ZONE-3::3-5m-18",
-      "storeId": "store-0115-xmmcw",
+      "id": "store-0115-xmmcm::W::ZONE-3::3-5m-18",
+      "storeId": "store-0115-xmmcm",
       "gender": "W",
       "zone": "ZONE-3",
       "fixtureId": "3-5m-18",
@@ -14199,8 +14238,8 @@
       "syncState": "synced"
     },
     {
-      "id": "store-0115-xmmcw::W::ZONE-3::free-standing-1m-27",
-      "storeId": "store-0115-xmmcw",
+      "id": "store-0115-xmmcm::W::ZONE-3::free-standing-1m-27",
+      "storeId": "store-0115-xmmcm",
       "gender": "W",
       "zone": "ZONE-3",
       "fixtureId": "free-standing-1m-27",
@@ -14210,8 +14249,8 @@
       "syncState": "synced"
     },
     {
-      "id": "store-0115-xmmcw::W::ZONE-3::table-g-39",
-      "storeId": "store-0115-xmmcw",
+      "id": "store-0115-xmmcm::W::ZONE-3::table-g-39",
+      "storeId": "store-0115-xmmcm",
       "gender": "W",
       "zone": "ZONE-3",
       "fixtureId": "table-g-39",
@@ -14221,8 +14260,8 @@
       "syncState": "synced"
     },
     {
-      "id": "store-0115-xmmcw::W::ZONE-4::2-5m-16",
-      "storeId": "store-0115-xmmcw",
+      "id": "store-0115-xmmcm::W::ZONE-4::2-5m-16",
+      "storeId": "store-0115-xmmcm",
       "gender": "W",
       "zone": "ZONE-4",
       "fixtureId": "2-5m-16",
@@ -14309,8 +14348,8 @@
       "syncState": "synced"
     },
     {
-      "id": "store-0116-sz-pafc-w::W::ZONE-1::3m-17",
-      "storeId": "store-0116-sz-pafc-w",
+      "id": "store-0116-sz-pafc-m::W::ZONE-1::3m-17",
+      "storeId": "store-0116-sz-pafc-m",
       "gender": "W",
       "zone": "ZONE-1",
       "fixtureId": "3m-17",
@@ -14320,8 +14359,8 @@
       "syncState": "synced"
     },
     {
-      "id": "store-0116-sz-pafc-w::W::ZONE-1::table-a-31",
-      "storeId": "store-0116-sz-pafc-w",
+      "id": "store-0116-sz-pafc-m::W::ZONE-1::table-a-31",
+      "storeId": "store-0116-sz-pafc-m",
       "gender": "W",
       "zone": "ZONE-1",
       "fixtureId": "table-a-31",
@@ -14331,8 +14370,8 @@
       "syncState": "synced"
     },
     {
-      "id": "store-0116-sz-pafc-w::W::ZONE-1::table-c-33",
-      "storeId": "store-0116-sz-pafc-w",
+      "id": "store-0116-sz-pafc-m::W::ZONE-1::table-c-33",
+      "storeId": "store-0116-sz-pafc-m",
       "gender": "W",
       "zone": "ZONE-1",
       "fixtureId": "table-c-33",
@@ -14342,8 +14381,8 @@
       "syncState": "synced"
     },
     {
-      "id": "store-0116-sz-pafc-w::W::ZONE-2::free-standing-0-7m-26",
-      "storeId": "store-0116-sz-pafc-w",
+      "id": "store-0116-sz-pafc-m::W::ZONE-2::free-standing-0-7m-26",
+      "storeId": "store-0116-sz-pafc-m",
       "gender": "W",
       "zone": "ZONE-2",
       "fixtureId": "free-standing-0-7m-26",
@@ -14353,8 +14392,8 @@
       "syncState": "synced"
     },
     {
-      "id": "store-0116-sz-pafc-w::W::ZONE-2::free-standing-1m-27",
-      "storeId": "store-0116-sz-pafc-w",
+      "id": "store-0116-sz-pafc-m::W::ZONE-2::free-standing-1m-27",
+      "storeId": "store-0116-sz-pafc-m",
       "gender": "W",
       "zone": "ZONE-2",
       "fixtureId": "free-standing-1m-27",
@@ -14364,8 +14403,8 @@
       "syncState": "synced"
     },
     {
-      "id": "store-0116-sz-pafc-w::W::ZONE-2::table-r-l-37",
-      "storeId": "store-0116-sz-pafc-w",
+      "id": "store-0116-sz-pafc-m::W::ZONE-2::table-r-l-37",
+      "storeId": "store-0116-sz-pafc-m",
       "gender": "W",
       "zone": "ZONE-2",
       "fixtureId": "table-r-l-37",
@@ -14375,8 +14414,8 @@
       "syncState": "synced"
     },
     {
-      "id": "store-0116-sz-pafc-w::W::ZONE-2::table-r-s-38",
-      "storeId": "store-0116-sz-pafc-w",
+      "id": "store-0116-sz-pafc-m::W::ZONE-2::table-r-s-38",
+      "storeId": "store-0116-sz-pafc-m",
       "gender": "W",
       "zone": "ZONE-2",
       "fixtureId": "table-r-s-38",
@@ -14386,8 +14425,8 @@
       "syncState": "synced"
     },
     {
-      "id": "store-0116-sz-pafc-w::W::ZONE-3::2-5m-16",
-      "storeId": "store-0116-sz-pafc-w",
+      "id": "store-0116-sz-pafc-m::W::ZONE-3::2-5m-16",
+      "storeId": "store-0116-sz-pafc-m",
       "gender": "W",
       "zone": "ZONE-3",
       "fixtureId": "2-5m-16",
@@ -14397,8 +14436,8 @@
       "syncState": "synced"
     },
     {
-      "id": "store-0116-sz-pafc-w::W::ZONE-4::3m-17",
-      "storeId": "store-0116-sz-pafc-w",
+      "id": "store-0116-sz-pafc-m::W::ZONE-4::3m-17",
+      "storeId": "store-0116-sz-pafc-m",
       "gender": "W",
       "zone": "ZONE-4",
       "fixtureId": "3m-17",
@@ -14408,8 +14447,8 @@
       "syncState": "synced"
     },
     {
-      "id": "store-0116-sz-pafc-w::W::ZONE-4::free-standing-0-7m-26",
-      "storeId": "store-0116-sz-pafc-w",
+      "id": "store-0116-sz-pafc-m::W::ZONE-4::free-standing-0-7m-26",
+      "storeId": "store-0116-sz-pafc-m",
       "gender": "W",
       "zone": "ZONE-4",
       "fixtureId": "free-standing-0-7m-26",
@@ -14419,8 +14458,8 @@
       "syncState": "synced"
     },
     {
-      "id": "store-0116-sz-pafc-w::W::ZONE-4::table-b-32",
-      "storeId": "store-0116-sz-pafc-w",
+      "id": "store-0116-sz-pafc-m::W::ZONE-4::table-b-32",
+      "storeId": "store-0116-sz-pafc-m",
       "gender": "W",
       "zone": "ZONE-4",
       "fixtureId": "table-b-32",

@@ -1,6 +1,7 @@
 import { calculateCapacity, formatInteger, normalizeCount, getStoreDisplayName } from './core.mjs';
-import { createRepository, mergeSnapshots } from './repository.mjs';
+import { createRepository, mergeSnapshots, migrateSnapshotToSeed, remapPendingChanges } from './repository.mjs';
 import { SupabaseClient } from './supabase.mjs';
+import { normalizeFixtureCategory, fixtureCategoryLabel, fixtureDisplayName, parseBatchTranscript } from './fixture-entry.mjs';
 
 const $ = selector => document.querySelector(selector);
 const $$ = selector => [...document.querySelectorAll(selector)];
@@ -8,9 +9,11 @@ const repository = createRepository();
 
 const state = {
   data: null,
+  seed: null,
   view: 'dashboard',
   entry: { province: '', storeId: '', gender: 'W', zone: '' },
   dashboard: { province: '', storeId: '', gender: '', season: 'spring' },
+  batchMatches: [],
   language: localStorage.getItem('store-capacity-language') || 'zh',
   cloud: null,
   session: null
@@ -267,25 +270,114 @@ function renderFixtureEntry() {
   const container = $('#fixture-groups');
   const store = state.data.stores.find(item => item.id === state.entry.storeId);
   if (!store || !state.entry.zone) {
+    $('#voice-batch-open').disabled = true;
     $('#entry-context').innerHTML = `<div><span>${t('currentPosition')}</span><strong>${t('chooseFirst')}</strong></div><span class="context-code">—</span>`;
     container.className = 'fixture-groups empty-state';
     container.innerHTML = `<div class="empty-illustration"><span></span><span></span><span></span></div><strong>${t('emptyTitle')}</strong><p>${t('emptyBody')}</p>`;
     renderEntryTotals([]); return;
   }
+  $('#voice-batch-open').disabled = false;
   $('#entry-context').innerHTML = `<div><span>${t('currentPosition')}</span><strong>${escapeHtml(storeName(store))} · ${state.entry.gender === 'W' ? t('women') : t('men')} · ${escapeHtml(state.entry.zone)}</strong></div><span class="context-code">${escapeHtml(store.code)}</span>`;
   const counts = currentCounts();
   const countMap = new Map(counts.map(count => [count.fixtureId, count.quantity]));
+  const activeFixtures = state.data.fixtures.filter(item => item.active !== false);
   const groups = Map.groupBy
-    ? Map.groupBy(state.data.fixtures.filter(item => item.active !== false), item => item.category)
-    : state.data.fixtures.filter(item => item.active !== false).reduce((map, item) => map.set(item.category, [...(map.get(item.category) || []), item]), new Map());
+    ? Map.groupBy(activeFixtures, item => normalizeFixtureCategory(item.category))
+    : activeFixtures.reduce((map, item) => {
+      const category = normalizeFixtureCategory(item.category);
+      return map.set(category, [...(map.get(category) || []), item]);
+    }, new Map());
   const ruleMap = rulesByFixture();
   container.className = 'fixture-groups';
-  container.innerHTML = [...groups].map(([category, fixtures]) => `<section class="fixture-group"><div class="fixture-group-head"><h3>${escapeHtml(category)}</h3><span>${fixtures.length} TYPES</span></div><div class="fixture-grid">${fixtures.map(fixture => {
+  container.innerHTML = [...groups].map(([category, fixtures]) => `<section class="fixture-group"><div class="fixture-group-head"><h3>${escapeHtml(fixtureCategoryLabel(category))}</h3><span>${fixtures.length} TYPES / 种</span></div><div class="fixture-grid">${fixtures.map(fixture => {
     const quantity = countMap.get(fixture.id) || 0;
     const rule = ruleMap.get(fixture.id) || { spring: 0, fall: 0 };
-    return `<article class="fixture-card ${quantity ? 'has-value' : ''}" data-fixture-card="${escapeHtml(fixture.id)}"><div class="fixture-name">${escapeHtml(fixture.label)}</div><div class="fixture-meta"><span>${t('spring')} ${rule.spring}</span><span>${t('fall')} ${rule.fall}</span></div><div class="counter"><button type="button" data-step="-1" aria-label="−">−</button><input class="fixture-count" inputmode="numeric" min="0" step="1" value="${quantity}" data-fixture-id="${escapeHtml(fixture.id)}" aria-label="${escapeHtml(fixture.displayName)}"><button type="button" data-step="1" aria-label="+">+</button></div></article>`;
+    return `<article class="fixture-card ${quantity ? 'has-value' : ''}" data-fixture-card="${escapeHtml(fixture.id)}"><div class="fixture-name">${escapeHtml(fixture.label)}</div><div class="fixture-meta"><span>${t('spring')} ${rule.spring}</span><span>${t('fall')} ${rule.fall}</span></div><div class="counter"><button type="button" data-step="-1" aria-label="−">−</button><input class="fixture-count" inputmode="numeric" min="0" step="1" value="${quantity}" data-fixture-id="${escapeHtml(fixture.id)}" aria-label="${escapeHtml(fixtureDisplayName(fixture))}"><button type="button" data-step="1" aria-label="+">+</button></div></article>`;
   }).join('')}</div></section>`).join('');
   renderEntryTotals(counts);
+}
+
+function openBatchEntry() {
+  if (!state.entry.storeId || !state.entry.zone) return toast('请先选择门店和分区', 'error');
+  state.batchMatches = [];
+  $('#batch-transcript').value = '';
+  $('#batch-preview').innerHTML = '<p class="batch-placeholder">输入或说出设施数量后，点击“解析并生成预览”。</p>';
+  $('#batch-issues').innerHTML = '';
+  $('#batch-confirm').disabled = true;
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  $('#batch-listen').disabled = !SpeechRecognition;
+  $('#speech-note').textContent = SpeechRecognition
+    ? '点击左侧按钮说话，也可以直接输入一句话。'
+    : '当前浏览器不支持网页语音识别，请在右侧输入一句话。';
+  $('#batch-entry-dialog').showModal();
+}
+
+function closeBatchEntry() {
+  $('#batch-entry-dialog').close();
+}
+
+function renderBatchPreview() {
+  const transcript = $('#batch-transcript').value.trim();
+  const result = parseBatchTranscript(transcript, state.data.fixtures.filter(item => item.active !== false));
+  const countMap = new Map(currentCounts().map(count => [count.fixtureId, Number(count.quantity || 0)]));
+  state.batchMatches = result.matches;
+  $('#batch-preview').innerHTML = result.matches.length ? result.matches.map(match => `
+    <div class="batch-preview-row" data-batch-fixture="${escapeHtml(match.fixtureId)}">
+      <div><strong>${escapeHtml(match.fixtureName)}</strong><small>${escapeHtml(match.phrase)}</small></div>
+      <span>${formatInteger(countMap.get(match.fixtureId) || 0)}</span><b>→</b><em>${formatInteger(match.quantity)}</em>
+    </div>`).join('') : '<p class="batch-placeholder">没有可写入的设施，请修改表达后重新解析。</p>';
+  $('#batch-issues').innerHTML = result.issues.length ? `<strong>需要检查</strong>${result.issues.map(issue => `<p><span>${escapeHtml(issue.phrase)}</span>${escapeHtml(issue.message)}</p>`).join('')}` : '';
+  $('#batch-confirm').disabled = !result.matches.length;
+}
+
+function startBatchListening() {
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRecognition) return toast('当前浏览器不支持语音识别，请改用文字输入', 'error');
+  const recognition = new SpeechRecognition();
+  recognition.lang = 'zh-CN';
+  recognition.continuous = false;
+  recognition.interimResults = false;
+  recognition.onstart = () => {
+    $('#batch-listen').classList.add('listening');
+    $('#batch-listen strong').textContent = '正在聆听…';
+    $('#speech-note').textContent = '请说出设施名称和数量，说完后稍等片刻。';
+  };
+  recognition.onresult = event => {
+    $('#batch-transcript').value = [...event.results].map(result => result[0].transcript).join('，');
+    renderBatchPreview();
+  };
+  recognition.onerror = event => {
+    const messages = { 'not-allowed': '麦克风权限未开启，请允许访问或改用文字输入。', 'no-speech': '没有听到内容，请重试或改用文字输入。', network: '语音服务暂时不可用，请改用文字输入。' };
+    $('#speech-note').textContent = messages[event.error] || `语音识别失败：${event.error || '未知错误'}`;
+  };
+  recognition.onend = () => {
+    $('#batch-listen').classList.remove('listening');
+    $('#batch-listen strong').textContent = '开始说话';
+  };
+  recognition.start();
+}
+
+async function confirmBatchEntry() {
+  if (!state.batchMatches.length || !state.entry.storeId || !state.entry.zone) return;
+  for (const match of state.batchMatches) {
+    const record = await repository.upsertCount({
+      storeId: state.entry.storeId,
+      gender: state.entry.gender,
+      zone: state.entry.zone,
+      fixtureId: match.fixtureId,
+      quantity: match.quantity,
+      updatedBy: state.session?.user?.email || '本地用户'
+    });
+    const index = state.data.counts.findIndex(item => item.id === record.id);
+    if (index >= 0) state.data.counts[index] = record; else state.data.counts.push(record);
+  }
+  const savedCount = state.batchMatches.length;
+  state.batchMatches = [];
+  closeBatchEntry();
+  renderFixtureEntry();
+  await renderSyncStatus();
+  $('#entry-save-state').innerHTML = `<span></span>${t('pendingSave')}`;
+  toast(`已批量写入 ${savedCount} 项设施数量`);
 }
 
 function renderEntryTotals(counts = currentCounts()) {
@@ -400,7 +492,7 @@ function renderRules() {
   const ruleMap = rulesByFixture();
   $('#rules-grid').innerHTML = state.data.fixtures.map(fixture => {
     const rule = ruleMap.get(fixture.id) || { spring: 0, fall: 0 };
-    return `<article class="rule-card"><div class="rule-head"><span class="rule-category">${escapeHtml(fixture.category)}</span><span class="context-code">${String(fixture.sortOrder).padStart(2, '0')}</span></div><h3>${escapeHtml(fixture.label)}</h3><div class="rule-values"><label><span>春夏 / 件</span><input type="number" min="0" value="${rule.spring}" data-rule="spring" data-rule-id="${escapeHtml(rule.id)}"></label><label><span>秋冬 / 件</span><input type="number" min="0" value="${rule.fall}" data-rule="fall" data-rule-id="${escapeHtml(rule.id)}"></label></div></article>`;
+    return `<article class="rule-card"><div class="rule-head"><span class="rule-category">${escapeHtml(fixtureCategoryLabel(fixture.category))}</span><span class="context-code">${String(fixture.sortOrder).padStart(2, '0')}</span></div><h3>${escapeHtml(fixture.label)}</h3><div class="rule-values"><label><span>春夏 / 件</span><input type="number" min="0" value="${rule.spring}" data-rule="spring" data-rule-id="${escapeHtml(rule.id)}"></label><label><span>秋冬 / 件</span><input type="number" min="0" value="${rule.fall}" data-rule="fall" data-rule-id="${escapeHtml(rule.id)}"></label></div></article>`;
   }).join('');
 }
 
@@ -540,8 +632,9 @@ async function pullCloudData() {
   const remote = await state.cloud.pullSnapshot();
   const local = await repository.getSnapshot();
   const merged = mergeSnapshots(local, remote);
-  await repository.replaceSnapshot(merged);
-  state.data = await repository.getSnapshot();
+  const migration = migrateSnapshotToSeed(merged, state.seed);
+  await repository.replaceSnapshot(migration.snapshot);
+  state.data = migration.snapshot;
   localStorage.setItem('store-capacity-last-sync', new Date().toISOString());
   rerenderAll();
   await renderSyncStatus();
@@ -608,6 +701,15 @@ function bindEvents() {
     input.value = Math.max(0, Number(input.value || 0) + Number(step.dataset.step));
     saveFixtureInput(input);
   });
+  $('#voice-batch-open').addEventListener('click', openBatchEntry);
+  $('#batch-listen').addEventListener('click', startBatchListening);
+  $('#batch-parse').addEventListener('click', renderBatchPreview);
+  $('#batch-confirm').addEventListener('click', confirmBatchEntry);
+  $$('[data-batch-close]').forEach(button => button.addEventListener('click', closeBatchEntry));
+  $('#batch-transcript').addEventListener('input', () => {
+    state.batchMatches = [];
+    $('#batch-confirm').disabled = true;
+  });
   for (const [id, key] of [['dashboard-province', 'province'], ['dashboard-store', 'storeId'], ['dashboard-gender', 'gender'], ['dashboard-season', 'season']]) {
     $(`#${id}`).addEventListener('change', event => { state.dashboard[key] = event.target.value; renderDashboard(); });
   }
@@ -634,23 +736,16 @@ async function init() {
   const response = await fetch('./data/seed.json');
   if (!response.ok) throw new Error('无法读取初始数据');
   const seed = await response.json();
+  state.seed = seed;
   await repository.initialize(seed);
   state.data = await repository.getSnapshot();
-  const seedStores = new Map(seed.stores.map(store => [store.id, store]));
-  let migrated = false;
-  state.data.stores = state.data.stores.map(store => {
-    const seedStore = seedStores.get(store.id);
-    if (store.province && store.nameZh && !Object.hasOwn(store, 'region')) return store;
-    const next = {
-      ...store,
-      province: store.province || seedStore?.province || '待维护',
-      nameZh: store.nameZh || seedStore?.nameZh || store.name
-    };
-    delete next.region;
-    migrated = true;
-    return next;
-  });
-  if (migrated) await repository.replaceSnapshot(state.data);
+  const migration = migrateSnapshotToSeed(state.data, seed);
+  if (migration.changed) {
+    const pending = remapPendingChanges(await repository.getPending(), migration.idMap);
+    state.data = migration.snapshot;
+    await repository.replaceSnapshot(state.data);
+    await repository.replacePending(pending);
+  }
   const config = JSON.parse(localStorage.getItem('store-capacity-cloud') || '{}');
   const savedSession = JSON.parse(sessionStorage.getItem('store-capacity-session') || 'null');
   state.session = savedSession ? { access_token: savedSession.accessToken, user: savedSession.user } : null;

@@ -29,6 +29,97 @@ export function mergeSnapshots(local = {}, remote = {}) {
   return merged;
 }
 
+function zoneKey({ storeId, gender, name }) {
+  return `${storeId}::${gender}::${name}`;
+}
+
+function normalizedZoneId({ storeId, gender, name }) {
+  const slug = String(name || '未分区').toLowerCase().replace(/[^a-z0-9\u4e00-\u9fff]+/g, '-').replace(/^-|-$/g, '');
+  return `zone-${storeId}-${gender}-${slug || 'zone'}`;
+}
+
+export function migrateSnapshotToSeed(current = {}, seed = {}) {
+  const snapshot = clone(current);
+  for (const collection of COLLECTIONS) snapshot[collection] ||= [];
+  const seedStoresByCode = new Map((seed.stores || []).map(store => [store.code, store]));
+  const idMap = new Map();
+  let changed = false;
+
+  for (const store of snapshot.stores) {
+    const master = seedStoresByCode.get(store.code);
+    if (!master) continue;
+    idMap.set(store.id, master.id);
+    if (store.id !== master.id || Number(store.masterRevision || 0) < Number(master.masterRevision || 0)) changed = true;
+  }
+
+  const migratedStores = new Map();
+  for (const store of snapshot.stores) {
+    const master = seedStoresByCode.get(store.code);
+    const canonicalId = master?.id || store.id;
+    const previous = migratedStores.get(canonicalId);
+    const staleMaster = master && Number(store.masterRevision || 0) < Number(master.masterRevision || 0);
+    const next = {
+      ...(master || {}),
+      ...(previous || {}),
+      ...store,
+      id: canonicalId,
+      genders: [...new Set([...(master?.genders || []), ...(previous?.genders || []), ...(store.genders || [])])]
+    };
+    if (staleMaster) {
+      for (const field of ['name', 'nameZh', 'province', 'city', 'masterRevision']) next[field] = master[field];
+    }
+    if (Object.hasOwn(next, 'region')) {
+      delete next.region;
+      changed = true;
+    }
+    migratedStores.set(canonicalId, next);
+  }
+  for (const master of seed.stores || []) {
+    if (!migratedStores.has(master.id)) migratedStores.set(master.id, clone(master));
+  }
+  snapshot.stores = [...migratedStores.values()];
+
+  const seedZones = new Map((seed.zones || []).map(zone => [zoneKey(zone), zone]));
+  const migratedZones = new Map();
+  for (const zone of snapshot.zones) {
+    const storeId = idMap.get(zone.storeId) || zone.storeId;
+    const key = zoneKey({ ...zone, storeId });
+    const id = seedZones.get(key)?.id || normalizedZoneId({ ...zone, storeId });
+    if (storeId !== zone.storeId || id !== zone.id) changed = true;
+    migratedZones.set(key, { ...zone, id, storeId });
+  }
+  snapshot.zones = [...migratedZones.values()];
+
+  const migratedCounts = new Map();
+  for (const count of snapshot.counts) {
+    const storeId = idMap.get(count.storeId) || count.storeId;
+    const next = { ...count, storeId };
+    next.id = makeCountKey(next);
+    if (storeId !== count.storeId || next.id !== count.id) changed = true;
+    const existing = migratedCounts.get(next.id);
+    const preferred = next.syncState === 'pending' && existing?.syncState !== 'pending'
+      ? next
+      : resolveConflict(existing, next);
+    migratedCounts.set(next.id, preferred);
+  }
+  snapshot.counts = [...migratedCounts.values()];
+  return { snapshot, idMap, changed };
+}
+
+export function remapPendingChanges(pending = [], idMap = new Map()) {
+  const migrated = new Map();
+  for (const change of pending) {
+    const record = clone(change.record);
+    const storeId = idMap.get(record.storeId) || record.storeId;
+    if (record.storeId) record.storeId = storeId;
+    if (change.collection === 'stores') record.id = idMap.get(record.id) || record.id;
+    if (change.collection === 'zones') record.id = normalizedZoneId(record);
+    if (change.collection === 'counts') record.id = makeCountKey(record);
+    migrated.set(`${change.collection}:${record.id}`, { ...change, record });
+  }
+  return [...migrated.values()];
+}
+
 export class MemoryRepository {
   constructor() {
     this.snapshot = null;
@@ -77,6 +168,10 @@ export class MemoryRepository {
         if (item) item.syncState = 'synced';
       }
     }
+  }
+
+  async replacePending(changes) {
+    this.pending = new Map((changes || []).map(change => [change.record.id, clone(change)]));
   }
 }
 
@@ -148,6 +243,11 @@ export class IndexedDBRepository extends MemoryRepository {
 
   async markSynced(ids) {
     await super.markSynced(ids);
+    await this.persist();
+  }
+
+  async replacePending(changes) {
+    await super.replacePending(changes);
     await this.persist();
   }
 }

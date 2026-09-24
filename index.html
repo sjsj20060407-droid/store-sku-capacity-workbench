@@ -106,6 +106,10 @@
               <div><span>当前录入位置</span><strong>请先选择门店和分区</strong></div>
               <span class="context-code">—</span>
             </div>
+            <div class="batch-entry-bar">
+              <div><strong>一句话批量填写</strong><span>例如：1米两个，1.2米三个，陈列桌A一个</span></div>
+              <button class="button batch-voice-button" id="voice-batch-open" type="button" disabled><span aria-hidden="true">●</span> 语音批量录入</button>
+            </div>
             <div id="fixture-groups" class="fixture-groups empty-state">
               <div class="empty-illustration"><span></span><span></span><span></span></div>
               <strong>从上方选择门店与分区</strong>
@@ -179,6 +183,31 @@
 
   <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
   <dialog id="store-dialog"><form method="dialog" id="store-form"></form></dialog>
+  <dialog id="batch-entry-dialog" aria-labelledby="batch-entry-title">
+    <form method="dialog" id="batch-entry-form">
+      <div class="dialog-head batch-dialog-head">
+        <div><span class="eyebrow">VOICE / TEXT BATCH ENTRY</span><h2 id="batch-entry-title">一句话批量填写</h2><p>识别结果不会直接保存，请核对预览后再确认。</p></div>
+        <button class="dialog-close" type="button" data-batch-close aria-label="关闭">×</button>
+      </div>
+      <div class="batch-dialog-body">
+        <div class="speech-controls">
+          <button class="speech-button" id="batch-listen" type="button"><span class="speech-pulse" aria-hidden="true"></span><strong>开始说话</strong><small>中文语音识别</small></button>
+          <div class="speech-note" id="speech-note" role="status">也可以直接在右侧输入一句话。</div>
+        </div>
+        <label class="batch-transcript-label"><span>识别或输入内容</span><textarea id="batch-transcript" rows="4" placeholder="例如：1米两个，1.2米三个，陈列桌A一个"></textarea></label>
+        <button class="button quiet batch-parse-button" id="batch-parse" type="button">解析并生成预览</button>
+        <section class="batch-result" aria-live="polite">
+          <div class="batch-result-head"><strong>写入预览</strong><span>当前数量 → 新数量</span></div>
+          <div id="batch-preview" class="batch-preview"><p class="batch-placeholder">输入或说出设施数量后，点击“解析并生成预览”。</p></div>
+          <div id="batch-issues" class="batch-issues"></div>
+        </section>
+      </div>
+      <div class="dialog-actions">
+        <button class="button quiet" type="button" data-batch-close>取消</button>
+        <button class="button ink" id="batch-confirm" type="button" disabled>确认写入</button>
+      </div>
+    </form>
+  </dialog>
   <script type="module" src="./src/app.mjs"></script>
 </body>
 </html>
