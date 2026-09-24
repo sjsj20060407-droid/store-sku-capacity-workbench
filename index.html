@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#121715">
+  <title>门店 SKU 容量协作工作台</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand-block">
+        <div class="brand-monogram">SC</div>
+        <div><strong>SPACE / CAPACITY</strong><span>零售空间容量系统</span></div>
+      </div>
+      <div class="nav-caption">工作区</div>
+      <nav class="nav-list" aria-label="主导航">
+        <button class="nav-item active" data-nav="dashboard" data-title="容量总览" data-subtitle="所有门店的季节容量与数据健康状态">
+          <span class="nav-index">01</span><span>总览</span>
+        </button>
+        <button class="nav-item" data-nav="entry" data-title="容量录入" data-subtitle="按省份、门店、性别和分区逐级填写设施">
+          <span class="nav-index">02</span><span>容量录入</span><span class="nav-dot"></span>
+        </button>
+        <button class="nav-item" data-nav="stores" data-title="门店管理" data-subtitle="维护门店主数据，新增门店无需改表">
+          <span class="nav-index">03</span><span>门店管理</span>
+        </button>
+        <button class="nav-item" data-nav="rules" data-title="容量规则" data-subtitle="管理不同设施的春夏与秋冬单件容量">
+          <span class="nav-index">04</span><span>容量规则</span>
+        </button>
+        <button class="nav-item" data-nav="collab" data-title="协作设置" data-subtitle="连接 Supabase、登录并查看同步状态">
+          <span class="nav-index">05</span><span>协作设置</span>
+        </button>
+      </nav>
+      <div class="sidebar-foot">
+        <div class="sync-card">
+          <span class="status-light local" id="sidebar-status-light"></span>
+          <div><strong id="sidebar-status">本地演示模式</strong><span id="sidebar-pending">数据保存在本机</span></div>
+        </div>
+        <div class="source-note"><span>数据源</span><strong>Sku&Capacity · 9.23</strong></div>
+      </div>
+    </aside>
+
+    <main class="workspace">
+      <header class="topbar">
+        <div>
+          <p class="kicker">RETAIL OPERATIONS / 2026</p>
+          <h1 id="page-title">容量总览</h1>
+          <p id="page-subtitle">所有门店的季节容量与数据健康状态</p>
+        </div>
+        <div class="top-actions">
+          <div class="language-switcher" aria-label="Language">
+            <button class="active" data-lang="zh">中文</button><button data-lang="en">English</button><button data-lang="ja">日本語</button>
+          </div>
+          <button class="button quiet" id="export-summary">导出汇总</button>
+          <button class="button ink" data-nav-jump="entry">开始录入 <span>↗</span></button>
+        </div>
+      </header>
+
+      <div class="notice-strip" id="notice-strip">
+        <span class="notice-mark">!</span>
+        <div><strong>当前为本地演示模式</strong><span>配置 Supabase 后即可多人共享、登录和实时同步。</span></div>
+        <button data-nav-jump="collab">前往配置</button>
+      </div>
+
+      <section class="view active" data-view="dashboard">
+        <div class="filter-bar">
+          <label><span>省份</span><select id="dashboard-province"><option value="">全部省份</option></select></label>
+          <label><span>门店</span><select id="dashboard-store"><option value="">全部门店</option></select></label>
+          <label><span>性别</span><select id="dashboard-gender"><option value="">男女装合计</option><option value="W">女装</option><option value="M">男装</option></select></label>
+          <label><span>季节</span><select id="dashboard-season"><option value="spring">春夏</option><option value="fall">秋冬</option></select></label>
+          <div class="filter-meta"><span id="filter-count">—</span><small>当前门店</small></div>
+        </div>
+        <div class="kpi-grid" id="dashboard-kpis"></div>
+        <div class="dashboard-grid">
+          <article class="panel province-panel">
+            <div class="panel-head"><div><span class="section-no">A</span><h2>省份容量分布</h2></div><span class="panel-unit">SKU CAPACITY</span></div>
+            <div id="province-chart" class="province-chart"></div>
+          </article>
+          <article class="panel gender-panel">
+            <div class="panel-head"><div><span class="section-no">B</span><h2>男女装结构</h2></div><span class="panel-unit">SPRING / FALL</span></div>
+            <div id="gender-chart"></div>
+          </article>
+          <article class="panel wide-panel">
+            <div class="panel-head"><div><span class="section-no">C</span><h2>门店容量排行</h2></div><span class="panel-unit">TOP STORES</span></div>
+            <div class="ranking-table" id="store-ranking"></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="view" data-view="entry">
+        <div class="entry-steps">
+          <div class="step active"><span>01</span><strong>选择门店</strong></div>
+          <i></i><div class="step"><span>02</span><strong>选择分区</strong></div>
+          <i></i><div class="step"><span>03</span><strong>填写设施</strong></div>
+        </div>
+        <div class="entry-layout">
+          <div class="entry-main">
+            <div class="selector-panel">
+              <label><span>省份</span><select id="entry-province"><option value="">全部省份</option></select></label>
+              <label><span>门店</span><select id="entry-store"><option value="">请选择门店</option></select></label>
+              <label><span>服装分类</span><select id="entry-gender"><option value="W">女装 / WOMEN</option><option value="M">男装 / MEN</option></select></label>
+              <label><span>门店分区</span><select id="entry-zone"><option value="">请选择分区</option></select></label>
+            </div>
+            <div class="entry-context" id="entry-context">
+              <div><span>当前录入位置</span><strong>请先选择门店和分区</strong></div>
+              <span class="context-code">—</span>
+            </div>
+            <div id="fixture-groups" class="fixture-groups empty-state">
+              <div class="empty-illustration"><span></span><span></span><span></span></div>
+              <strong>从上方选择门店与分区</strong>
+              <p>系统只显示当前位置的设施，避免在大表格中填错行列。</p>
+            </div>
+          </div>
+          <aside class="capacity-rail">
+            <p class="rail-kicker">LIVE CAPACITY</p>
+            <h2>实时容量</h2>
+            <div class="capacity-number spring"><span>春夏</span><strong id="entry-spring-total" data-value="0">0</strong><small>SKU</small></div>
+            <div class="capacity-number fall"><span>秋冬</span><strong id="entry-fall-total" data-value="0">0</strong><small>SKU</small></div>
+            <div class="capacity-split"><span>设施总数</span><strong id="entry-fixture-total">0</strong></div>
+            <div class="capacity-split"><span>已用设施类型</span><strong id="entry-fixture-types">0 / 28</strong></div>
+            <div class="save-state" id="entry-save-state"><span></span>已自动保存到本机</div>
+            <button class="button ink full" id="sync-now">同步当前修改</button>
+          </aside>
+        </div>
+      </section>
+
+      <section class="view" data-view="stores">
+        <div class="section-toolbar">
+          <div class="search-box"><span>⌕</span><input id="store-search" placeholder="搜索门店名称、编码、城市或负责人"></div>
+          <button class="button quiet" id="import-stores">批量导入</button>
+          <button class="button ink" id="add-store">新增门店</button>
+        </div>
+        <article class="panel table-panel">
+          <div class="table-summary"><strong id="store-total">—</strong><span>门店主数据</span><small>点击任意门店进行编辑</small></div>
+          <div class="table-scroll"><table class="data-table"><thead><tr><th>门店</th><th>编码</th><th>省份 / 城市</th><th>负责人</th><th>面积</th><th>品类</th><th>状态</th><th></th></tr></thead><tbody id="stores-body"></tbody></table></div>
+        </article>
+      </section>
+
+      <section class="view" data-view="rules">
+        <div class="rules-intro"><div><span class="eyebrow">CAPACITY DICTIONARY</span><h2>设施与容量规则</h2><p>数量 × 单件容量 = 当前分区 SKU 容量。修改规则会实时影响所有汇总。</p></div><button class="button ink" id="add-fixture">新增设施</button></div>
+        <div id="rules-grid" class="rules-grid"></div>
+      </section>
+
+      <section class="view" data-view="collab">
+        <div class="collab-grid">
+          <article class="panel setup-panel">
+            <div class="panel-head"><div><span class="section-no">01</span><h2>连接 Supabase</h2></div><span class="connection-badge local" id="connection-badge">LOCAL</span></div>
+            <form id="supabase-form" class="setup-form">
+              <label><span>Project URL</span><input id="supabase-url" type="url" placeholder="https://xxxx.supabase.co"></label>
+              <label><span>Anon public key</span><textarea id="supabase-key" rows="4" placeholder="eyJhbGciOi..."></textarea></label>
+              <div class="form-row"><button class="button ink" type="submit">保存并测试连接</button><button class="button quiet" type="button" id="clear-cloud">清除配置</button></div>
+            </form>
+          </article>
+          <article class="panel login-panel">
+            <div class="panel-head"><div><span class="section-no">02</span><h2>协作账号</h2></div><span class="panel-unit">AUTH</span></div>
+            <form id="login-form" class="setup-form">
+              <label><span>邮箱</span><input id="login-email" type="email" placeholder="name@company.com"></label>
+              <label><span>密码</span><input id="login-password" type="password" placeholder="••••••••"></label>
+              <button class="button coral" type="submit">登录并拉取共享数据</button>
+            </form>
+          </article>
+          <article class="panel sync-panel">
+            <div class="panel-head"><div><span class="section-no">03</span><h2>同步状态</h2></div></div>
+            <div class="sync-metrics">
+              <div><span>待同步</span><strong id="pending-count">0</strong><small>条修改</small></div>
+              <div><span>最近同步</span><strong id="last-sync">—</strong><small>本地时间</small></div>
+            </div>
+            <div class="sync-actions"><button class="button ink" id="collab-sync">立即同步</button><button class="button quiet" id="cloud-initialize">首次上传</button><button class="button quiet" id="export-backup">导出完整备份</button></div>
+          </article>
+          <article class="panel instruction-panel">
+            <span class="eyebrow">FIRST-TIME SETUP</span><h2>首次配置只需三步</h2>
+            <ol><li><span>1</span><div><strong>创建 Supabase 项目</strong><p>使用免费项目即可开始。</p></div></li><li><span>2</span><div><strong>运行 schema.sql</strong><p>自动创建数据表与权限策略。</p></div></li><li><span>3</span><div><strong>填写 URL 与 Anon Key</strong><p>团队成员随后用邮箱账号登录。</p></div></li></ol>
+          </article>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+  <dialog id="store-dialog"><form method="dialog" id="store-form"></form></dialog>
+  <script type="module" src="./src/app.mjs"></script>
+</body>
+</html>
