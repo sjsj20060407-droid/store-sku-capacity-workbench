@@ -69,4 +69,5 @@ Agent 消息、附件内容和按指令读取的工作台数据会发送给配�
 
 - [新版计算工作台说明](capacity-engine-v1.7/README.md)
 - [Windows 无 Python 环境的跨设备访问流程](capacity-engine-v1.7/docs/windows-lan-access.md)
+- [用自有门店数据适配当前计算器](capacity-engine-v1.7/docs/data-adaptation.md)
 - [容量规则说明 v1.8](capacity-engine-v1.7/web/容量规则_v1.8.md)

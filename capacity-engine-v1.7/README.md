@@ -74,6 +74,7 @@ Windows：
 ## 项目文档
 
 - [Windows 无 Python 环境时的跨设备访问流程](docs/windows-lan-access.md)
+- [自有门店数据接入与适配边界](docs/data-adaptation.md)
 - [容量规则说明](web/容量规则_v1.8.md)
 
 ## 安全与限制
