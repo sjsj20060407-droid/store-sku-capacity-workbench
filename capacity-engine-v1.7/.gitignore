@@ -1,0 +1,13 @@
+.venv/
+.DS_Store
+__pycache__/
+*.py[cod]
+instance/*.sqlite3
+instance/*.sqlite3-*
+instance/*.db
+instance/*.json
+reports/
+dist/
+build/
+*.spec
+
