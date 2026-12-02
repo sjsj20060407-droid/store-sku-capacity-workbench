@@ -1,0 +1,138 @@
+# Theory 容量智能体：陈列模式判断树 v1.3（最终版）
+# = 裤装主推分配规则（含 b/c/c → c/c/b 切换）+ 异常处理
+# 业务决定（2026-11-30）：全店总款数 / SKU / 件数下降可接受，仅提醒；已接受提醒折叠显示
+# 配套：Theory_Capacity_App_Data_Dictionary_v1.1.xlsx；基准：Theory_SKU_Capacity_v1.8_Final.xlsx
+schema_version: 1
+config_version: '1.3'
+baseline_rules: 'Theory SKU Capacity v1.8'
+
+mode_selection:
+  resolve_order: [explicit_selection, saved_user_default, system_default]
+  system_default: baseline
+  one_mode_per_run: true
+  save_default_only_on_explicit_request: true
+  date_based_switching: false
+  on_disabled_mode: block_without_fallback
+
+modes:
+  baseline:    {label: '默认（原规则）', enabled: true,  entry: run_baseline}
+  pants_focus: {label: '裤装主推',       enabled: true,  entry: pants_table_count}
+  dress_focus: {label: '连衣裙主推',     enabled: false, entry: dress_not_configured}
+
+scope:
+  evaluation_unit: [store_id, gender_area, season]
+  seasons: [SS, FW]
+  excluded_stores: ['0040', '0077', '0095', '0073', '0075']
+  use_same_fixture_snapshot_for_comparison: true
+
+# a/b/c 是单张桌的陈列方案，不是计算模式
+table_plans:
+  a: 'Total Look（全套搭配）'
+  b: 'By Classification（按品类陈列）'
+  c: 'Pants Key Item（裤装重点陈列）'
+
+baseline_source: imported_v1_8          # 首版直接导入 v1.8 分配明细；第二版改为 App 自动计算
+
+pants_scope_rules:
+  ordinary_table_types: [A, B, C]
+  area_order: [F, Z1, Z2, Z3, Z4]
+  within_area_table_type_order: [C, B, A]
+  same_area_same_type_tie_break: fixture.sort_seq
+  r_table: {include_in_count: false, fixed_plan: b}
+  force_first_z1_table_to_a: false      # 裤装主推期间暂停 v1.8 T3
+  classification_lookup_scope: [store_id, gender_area]
+  unknown_is_not_absent: true
+  linked_rack_policy: keep_original_rack_change_plan_only   # 原杆换方案，不重新选杆
+
+nodes:
+  run_baseline:
+    action: execute_baseline_without_overrides
+
+  pants_table_count:
+    decisions:
+      - {when: {ordinary_table_count: 0}, action: keep_baseline_for_scope, alert: PANTS_NO_TABLE}
+      - {when: {ordinary_table_count: 1}, next: apply_pants_override, ordered_plans: [c]}
+      - {when: {ordinary_table_count: 2}, next: apply_pants_override, ordered_plans: [c, c]}
+      - {when: {ordinary_table_count: 3}, next: pants_classification_check}
+      - {when: {ordinary_table_count: 4}, next: apply_pants_override, ordered_plans: [a, c, c, b]}
+      - {when: otherwise, action: block_scope, alert: PANTS_TABLE_RANGE}
+
+  pants_classification_check:
+    decisions:
+      - {when: {classification_status: present}, next: apply_pants_override, ordered_plans: [a, c, c]}
+      - {when: {classification_status: absent},  next: pants_bcc_gain_check}
+      - {when: otherwise, action: block_scope, alert: PANTS_CLASS_UNKNOWN}
+
+  # 先试 b/c/c；裤装款数和裤装 SKU 都增加才采用，否则改用 c/c/b（持平也照用）
+  pants_bcc_gain_check:
+    compare_against: baseline_same_scope     # 本店本性别区本季，含桌与跟桌中岛
+    candidates:
+      - {seq: 1, plans: [b, c, c], accept_if: pants_style_up_and_pants_sku_up}
+      - {seq: 2, plans: [c, c, b], accept_if: always, alert: PANTS_CCB_SWITCH, alert_if_still_flat: PANTS_FLAT}
+    record_all_candidates_in: decision_trace
+    next: apply_pants_override
+
+  apply_pants_override:
+    steps:
+      - sort_ordinary_tables_and_assign_plans
+      - sync_existing_linked_racks_to_their_table_plan
+      - recalculate_capacity_with_v1_8_standards
+    preserve: [wall_allocations, reserved_outer_racks, reserved_dress_racks, remaining_rack_a_c_split, classification]
+    add_linked_racks: false
+
+  dress_not_configured:
+    action: block_run
+    alert: DRESS_PENDING
+
+exception_handling:
+  levels:
+    request_input: '暂停整次计算，等待确认'
+    block_run: '停止整次计算，不出结果，不回退'
+    block_scope: '只暂停该店该性别区该季节，其余继续'
+    warn: '正常出结果并提醒'
+    info: '信息，不影响结果'
+  rules:
+    - {code: MODE_CONFLICT,          level: request_input, display: home,       message: '一次只能运行一种模式'}
+    - {code: MODE_INVALID,           level: request_input, display: home,       message: '请选择有效模式，不自动回退'}
+    - {code: DRESS_PENDING,          level: block_run,     display: home,       message: '连衣裙主推规则待确认，未执行计算'}
+    - {code: MODE_DISABLED,          level: block_run,     display: home,       message: '所选模式未启用'}
+    - {code: SCOPE_INPUT,            level: request_input, display: home,       message: '门店或季节无法识别，不擅自扩大范围'}
+    - {code: BASELINE_UNAVAILABLE,   level: block_run,     display: home,       message: '基准规则无法读取，不用其他版本替代'}
+    - {code: FIXTURE_DATA,           level: block_scope,   display: home,       message: '道具资料或原规则用途缺失/冲突，VM 补录后重算'}
+    - {code: CAPACITY_MAPPING,       level: block_scope,   display: home,       message: '找不到容量标准，不借用其他尺寸/季节/方案'}
+    - {code: PANTS_TABLE_RANGE,      level: block_scope,   display: home,       message: '普通桌数量无对应规则'}
+    - {code: PANTS_CLASS_UNKNOWN,    level: block_scope,   display: home,       message: 'Classification 货架状态不明，未知不当作没有'}
+    - {code: PANTS_LINK_INVALID,     level: block_scope,   display: home,       message: '跟桌关系缺失、不唯一或指向专用中岛，不自动改绑'}
+    - {code: CALC_FAILED,            level: block_scope,   display: home,       message: '计算校验未通过，不发布该范围结果'}
+    - {code: PANTS_CCB_SWITCH,       level: warn,          display: home,       message: 'b/c/c 裤装未增加，已改用 c/c/b'}
+    - {code: PANTS_FLAT,             level: warn,          display: home,       message: '改用 c/c/b 后裤装仍持平，已确认照用'}
+    - {code: PANTS_NO_TABLE,         level: info,          display: collapsed,  message: '无普通桌，原规则不变'}
+    - {code: PANTS_NO_LINK,          level: info,          display: collapsed,  message: '无跟桌中岛，只改桌'}
+    - {code: TOTAL_STYLE_DOWN,       level: warn,          display: collapsed,  message: '全店总款数减少，已确认可接受'}
+    - {code: TOTAL_SKU_OR_UNITS_DOWN,level: warn,          display: collapsed,  message: '全店总 SKU / 件数减少，已确认可接受'}
+    - {code: RACK_SIZE_NOTE,         level: info,          display: collapsed,  message: '原跟桌 1m 改为 c，同区另有 1.2m 剩余中岛，按原杆换方案'}
+    - {code: W_SEASON_BALANCE,       level: warn,          display: data_check, message: '女装外套/连衣裙款数比例不符合预期，只提醒，不记品类缺失'}
+    - {code: W_SKIRT_CAP,            level: warn,          display: home,       message: '女装半裙超过 6 款，标红提醒'}
+  report:
+    blocked_value_display: '待确认'
+    never_fill_with_zero_or_baseline: true
+    incomplete_store_total: hide_full_total_show_labeled_subtotal
+    persist_to_base_data: false
+
+output:
+  header: [mode, stores, seasons, rule_version, tree_version, fixture_data_version]
+  metrics: [style, sku, display_units]
+  categories: [outer, dress, top, skirt, pants, total]
+  columns: [baseline, selected_mode, difference]
+  pages: [home_summary, gender_area_detail, plan_allocation, fixture_changes, decision_trace, alerts]
+
+acceptance_tests:
+  - {store_id: '0098', gender_area: W, mode: pants_focus, plans: [b, c, c], pants: '7→9 款, 26→31 SKU'}
+  - {store_id: '0098', gender_area: M, mode: pants_focus, plans: [c, c]}
+  - {store_id: '0109', gender_area: W, mode: pants_focus, plans: [c, c], pants: '9→11 款, 35→42 SKU'}
+  - {store_id: '0109', gender_area: M, mode: pants_focus, plans: [c, c]}
+  - {store_id: '0109', season: SS, expected_alert: TOTAL_STYLE_DOWN, store_style: '94→93', blocks: false}
+  - {store_id: '0047', gender_area: W, mode: pants_focus, trace: ['b,c,c 款+0 SKU-1 未采用', 'c,c,b 款+2 SKU+7 采用'], pants: '10→12 款, 40→47 SKU'}
+  - {store_id: '0117', gender_area: W, mode: pants_focus, plans: [c, c, b], expected_alert: PANTS_FLAT}
+  - {mode: baseline, expected: matches_v1_8_baseline}
+  - {mode: dress_focus, expected: DRESS_PENDING_without_fallback}

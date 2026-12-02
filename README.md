@@ -1,5 +1,10 @@
 # 门店 SKU 容量协作工作台
 
+## 新版容量计算工作台
+
+当前独立计算版本、跨设备访问说明与启动指南见 [`capacity-engine-v1.7/README.md`](capacity-engine-v1.7/README.md)。Windows 无 Python 环境可参考[局域网访问流程](capacity-engine-v1.7/docs/windows-lan-access.md)。旧版协作工作台说明仍保留在下方。
+
+
 ## 打开工作台
 
 双击 `启动工作台.command`。浏览器会打开 `http://127.0.0.1:8765`。关闭启动脚本所在的终端窗口即可停止本地网页服务。
