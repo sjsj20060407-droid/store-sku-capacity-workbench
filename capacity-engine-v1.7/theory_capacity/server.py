@@ -771,7 +771,7 @@ def startup():
         conn.close()
 @app.get("/")
 def index():
-    return FileResponse(WEB_DIR / "index.html")
+    return FileResponse(WEB_DIR / "app.html")
 
 
 @app.get("/api/dashboard")
