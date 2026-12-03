@@ -19,7 +19,7 @@
     @media(max-width:600px){#file-mode-help .file-mode-card{padding:22px}#file-mode-help h1{font-size:22px}}
   </style>
   <script>if(window.location.protocol==="file:")document.documentElement.setAttribute("data-file-mode","true");</script>
-  <link rel="stylesheet" href="/static/styles.css?v=20261202-3">
+  <link rel="stylesheet" href="/static/styles.css?v=20261203-8">
 </head>
 <body>
   <main id="file-mode-help" aria-labelledby="file-mode-title">
@@ -102,7 +102,7 @@
             </div>
             <div class="form-row store-range-row">
               <label class="field-label" for="store-search">门店范围 <span>默认全部 61 家</span></label>
-              <div class="store-picker"><input id="store-search" type="search" placeholder="搜索店号或名称"><button id="select-all-stores" class="text-button">全部门店</button></div>
+              <div class="store-picker"><input id="store-search" type="search" placeholder="搜索店号或中文店名"><button id="select-all-stores" class="text-button">全部门店</button></div><small class="store-search-count" id="store-search-count">61 家门店</small>
               <select id="store-select" class="store-select" multiple aria-label="选择门店"></select>
             </div>
             <div class="run-footer"><span class="run-note">运行将保存计算快照</span><button id="run-button" class="button button-dark">运行计算 <span>→</span></button></div>
@@ -136,7 +136,7 @@
           <div class="run-page-grid">
             <div class="form-row"><label class="field-label" for="mode-select-2">计算模式</label><select id="mode-select-2" class="select-control"><option value="baseline">默认（原规则）</option><option value="pants_focus">裤装主推</option><option value="dress_focus">连衣裙主推（待配置）</option></select></div>
             <div class="form-row"><span class="field-label">计算季节</span><div class="season-options"><label><input class="season-check" type="checkbox" value="FW" checked><span>秋冬 <b>FW</b></span></label><label><input class="season-check" type="checkbox" value="SS" checked><span>春夏 <b>SS</b></span></label></div></div>
-            <div class="form-row run-store-control"><label class="field-label" for="store-search-2">选择门店 <span>可多选</span></label><div class="store-picker"><input id="store-search-2" type="search" placeholder="输入店号或门店名称"><button id="select-all-stores-2" class="text-button">全部门店</button></div><select id="store-select-2" class="store-select tall" multiple aria-label="选择门店"></select></div>
+            <div class="form-row run-store-control"><label class="field-label" for="store-search-2">选择门店 <span>可多选</span></label><div class="store-picker"><input id="store-search-2" type="search" placeholder="搜索店号或中文店名"><button id="select-all-stores-2" class="text-button">全部门店</button></div><small class="store-search-count" id="store-search-2-count">61 家门店</small><select id="store-select-2" class="store-select tall" multiple aria-label="选择门店"></select></div>
           </div>
           <div class="run-footer"><span class="run-note">未选择门店时按全部在册门店计算</span><button id="run-button-2" class="button button-dark">生成计算快照 <span>→</span></button></div><div id="run-feedback-2" class="feedback" aria-live="polite"></div>
         </div>
@@ -146,7 +146,7 @@
       <section class="view" id="view-results">
         <div class="page-heading compact-heading"><div><p class="eyebrow">SELECTED RULE OUTPUT</p><h1>计算结果</h1><p class="subheading">查看当前计算快照下的容量结果与家具配置，可按门店、性别区和季节筛选。</p></div><select id="run-history-select" class="select-control history-select"><option value="">选择计算快照</option></select></div>
         <div id="result-toolbar" class="result-toolbar hidden"><div><span class="status-dot"></span><b id="result-title">—</b><small id="result-meta">—</small></div><a id="export-button" class="button button-dark" href="#">导出选定方案 <span>↓</span></a></div>
-        <div class="filter-row"><label class="result-store-search" for="result-store-search">搜索门店 <input id="result-store-search" type="search" placeholder="输入店号或门店名称" aria-controls="result-store-filter"></label><label>门店详情 <select id="result-store-filter"><option value="">全部门店</option></select></label><label>季节 <select id="result-season-filter"><option value="">全部季节</option><option value="FW">秋冬</option><option value="SS">春夏</option></select></label><label>性别区 <select id="result-gender-filter"><option value="">全部</option><option value="W">女装</option><option value="M">男装</option></select></label></div>
+        <div class="filter-row"><label class="result-store-search" for="result-store-search">搜索门店 <input id="result-store-search" type="search" placeholder="输入店号或中文店名" aria-controls="result-store-filter"><small id="result-store-search-count">全部门店</small></label><label>门店详情 <select id="result-store-filter"><option value="">全部门店</option></select></label><label>季节 <select id="result-season-filter"><option value="">全部季节</option><option value="FW">秋冬</option><option value="SS">春夏</option></select></label><label>性别区 <select id="result-gender-filter"><option value="">全部</option><option value="W">女装</option><option value="M">男装</option></select></label></div>
         <section class="insights-section" aria-label="容量图表">
           <div class="insights-toolbar">
             <div><p class="eyebrow">SELECTED CAPACITY</p><h2>选定方案容量概览</h2><p id="insight-scope" class="insight-scope">选择一个计算快照查看容量输出</p></div>
@@ -174,7 +174,7 @@
         <div class="panel source-panel"><div class="panel-heading"><div><p class="eyebrow">SOURCE REGISTER</p><h3>项目数据源</h3></div><span class="pill-muted">原始数据保存在本机</span></div><div class="source-list"><div><span>01</span><b>PF 家具清单</b><small>门店 / 性别区 / 分区 / 逐项家具数量</small><em>ACTIVE</em></div><div><span>02</span><b>容量标准</b><small>v1.8 家具、方案、SKU、Style、Units</small><em>LOCKED</em></div><div><span>03</span><b>判断树</b><small>裤装主推 v1.3 · 逐性别区、逐季节</small><em>ACTIVE</em></div><div><span>04</span><b>GLM Agent</b><small>对话和 Agent 请求读取的数据发往本机配置的 API</small><em id="agent-source-status" class="muted-status">未配置</em></div></div></div>
       </section>
 
-      <footer class="app-footer"><span>THEORY CAPACITY STUDIO <i>·</i> 局域网共享工作台</span><span>v1.7 <i>·</i> 门店搜索 · GLM 模型切换</span></footer>
+      <footer class="app-footer"><span>THEORY CAPACITY STUDIO <i>·</i> 局域网共享工作台</span><span>v1.8 <i>·</i> 中文店名搜索 · 易读界面</span></footer>
     </main>
     <aside id="agent-panel" class="agent-panel" aria-label="GLM Agent 对话">
       <header class="agent-header"><div class="agent-title"><span class="agent-mark">✳</span><div><b>WORKSPACE AGENT</b><small id="agent-model-status">正在检查连接…</small></div></div><div class="agent-header-actions"><button id="agent-settings-open" class="agent-icon-button" type="button" title="GLM 设置" aria-label="GLM 设置">⚙</button><button id="agent-close" class="agent-icon-button" type="button" title="收起对话" aria-label="收起对话">×</button></div></header>
@@ -200,6 +200,6 @@
     </form>
   </dialog>
   <div id="toast" class="toast" role="status"></div>
-  <script src="/static/app.js?v=20261202-7" defer></script>
+  <script src="/static/app.js?v=20261203-8" defer></script>
 </body>
 </html>

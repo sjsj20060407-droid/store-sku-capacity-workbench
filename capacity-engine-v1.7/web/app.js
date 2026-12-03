@@ -59,6 +59,10 @@ function populateStoreSelects(stores) {
     }
   }
   document.querySelectorAll(".store-select").forEach(node => node.classList.toggle("has-options", stores.length > 1));
+  for (const id of ["store-search", "store-search-2"]) {
+    const count = document.getElementById(`${id}-count`);
+    if (count) count.textContent = `${stores.length} 家门店`;
+  }
 }
 
 function selectedValues(select) {
@@ -75,7 +79,13 @@ function configureSearch(searchId, selectId) {
   const select = document.getElementById(selectId);
   search.addEventListener("input", () => {
     const query = search.value.trim().toLowerCase();
-    for (const option of select.options) option.hidden = query && !option.textContent.toLowerCase().includes(query);
+    let visible = 0;
+    for (const option of select.options) {
+      option.hidden = Boolean(query) && !option.textContent.toLowerCase().includes(query);
+      if (!option.hidden) visible += 1;
+    }
+    const count = document.getElementById(`${searchId}-count`);
+    if (count) count.textContent = query ? `${visible} 家匹配` : `${select.options.length} 家门店`;
   });
 }
 
